@@ -320,6 +320,8 @@
 
     <!-- ─── Account icon selector ───────────────────────────────────────── -->
     <string name="account_icon_custom_title">Ícone personalizado</string>
+    <string name="account_icon_svg_dialog_title">Selecionar arquivo SVG</string>
+    <string name="account_icon_svg_filter">Imagens SVG (*.svg)</string>
     <string name="account_icon_custom_name_hint">Digite um nome para identificar este ícone.</string>
 
     <!-- ─── Account delete ───────────────────────────────────────────────── -->
@@ -328,5 +330,56 @@
 
     <!-- ─── Schedule row ─────────────────────────────────────────────────── -->
     <string name="schedule_confirm_payment">Confirmar pagamento desse agendamento?</string>
+
+    <!-- ─── Database location ────────────────────────────────────────────── -->
+    <string name="settings_section_data">DADOS</string>
+    <string name="settings_db_location">Local do banco de dados</string>
+    <string name="settings_db_browse">Procurar…</string>
+    <string name="settings_db_apply">Aplicar</string>
+    <string name="settings_db_dialog_title">Escolha o arquivo do banco de dados</string>
+    <string name="settings_db_pending">Será usado após reiniciar: %1$s</string>
+    <string name="settings_db_relocation_title">Novo local do banco de dados</string>
+    <string name="settings_db_relocation_message">Ainda não existe banco de dados no novo local. O que fazer com o banco atual?</string>
+    <string name="settings_db_relocation_move">Mover banco atual</string>
+    <string name="settings_db_relocation_copy">Copiar banco atual</string>
+    <string name="settings_db_relocation_empty">Começar com banco vazio</string>
+    <string name="settings_db_restart_title">Reinício necessário</string>
+    <string name="settings_db_restart_message">O novo local do banco de dados será usado após reiniciar o GranaWiz.</string>
+    <string name="settings_db_restart_close_now">Fechar agora</string>
+    <string name="settings_db_restart_later">Depois</string>
+    <string name="db_location_error_empty">Informe um local.</string>
+    <string name="db_location_error_extension">O arquivo deve ter a extensão .db.</string>
+    <string name="db_location_error_not_directory">O caminho informado não é uma pasta.</string>
+    <string name="db_location_error_not_writable">Sem permissão de escrita na pasta.</string>
+    <string name="db_location_error_same_path">Este banco de dados já está em uso.</string>
+    <string name="db_location_error_not_sqlite">O arquivo existente não é um banco de dados do GranaWiz.</string>
+    <string name="db_location_error_not_found">Arquivo não encontrado.</string>
+    <string name="db_location_error_save_failed">Não foi possível salvar o arquivo de configuração.</string>
+
+    <!-- ─── First run: database location ────────────────────────────────── -->
+    <string name="setup_db_title">Onde seus dados serão guardados?</string>
+    <string name="setup_db_description">Escolha onde o GranaWiz vai manter o banco de dados com suas informações financeiras. Você pode alterar isso depois nas Configurações.</string>
+    <string name="setup_db_default">Caminho padrão</string>
+    <string name="setup_db_custom">Local personalizado</string>
+    <string name="setup_db_custom_hint">O arquivo granawiz.db será criado na pasta escolhida.</string>
+    <string name="setup_db_existing">Usar banco de dados existente</string>
+    <string name="setup_db_existing_hint">Selecione um arquivo de banco do GranaWiz (.db), com qualquer nome.</string>
+    <string name="setup_db_file_placeholder">Arquivo do banco de dados (.db)</string>
+    <string name="setup_db_file_dialog_title">Escolha o arquivo do banco de dados</string>
+    <string name="setup_db_directory_placeholder">Pasta do banco de dados</string>
+    <string name="setup_db_browse">Procurar…</string>
+    <string name="setup_db_dialog_title">Escolha a pasta do banco de dados</string>
+    <string name="setup_db_continue">Continuar</string>
+    <string name="setup_db_exit">Sair</string>
+
+    <!-- ─── Startup: database location error ────────────────────────────── -->
+    <string name="startup_db_location_error_title">Não foi possível abrir o banco de dados</string>
+    <string name="startup_db_location_error_message">O local configurado para o banco de dados não está acessível. Verifique se a pasta ou o disco está disponível, ou volte para o local padrão.</string>
+    <string name="startup_db_use_default">Usar local padrão</string>
+    <string name="startup_db_close">Fechar</string>
+    <string name="startup_db_missing_title">Banco de dados não encontrado</string>
+    <string name="startup_db_missing_message">O arquivo do banco de dados não foi encontrado no local configurado. Se ele está numa pasta de nuvem ou num disco externo, aguarde a sincronização ou conecte o disco e abra o GranaWiz novamente.</string>
+    <string name="startup_db_choose_other">Escolher outro local</string>
+    <string name="startup_db_create_empty">Criar banco vazio aqui</string>
 
 </resources>

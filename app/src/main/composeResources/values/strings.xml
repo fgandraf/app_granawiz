@@ -320,6 +320,8 @@
 
     <!-- ─── Account icon selector ───────────────────────────────────────── -->
     <string name="account_icon_custom_title">Custom icon</string>
+    <string name="account_icon_svg_dialog_title">Select SVG file</string>
+    <string name="account_icon_svg_filter">SVG images (*.svg)</string>
     <string name="account_icon_custom_name_hint">Enter a name to identify this icon.</string>
 
     <!-- ─── Account delete ───────────────────────────────────────────────── -->
@@ -328,5 +330,56 @@
 
     <!-- ─── Schedule row ─────────────────────────────────────────────────── -->
     <string name="schedule_confirm_payment">Confirm payment of this schedule?</string>
+
+    <!-- ─── Database location ────────────────────────────────────────────── -->
+    <string name="settings_section_data">DATA</string>
+    <string name="settings_db_location">Database location</string>
+    <string name="settings_db_browse">Browse…</string>
+    <string name="settings_db_apply">Apply</string>
+    <string name="settings_db_dialog_title">Choose the database file</string>
+    <string name="settings_db_pending">Will be used after restarting: %1$s</string>
+    <string name="settings_db_relocation_title">New database location</string>
+    <string name="settings_db_relocation_message">There is no database at the new location yet. What should be done with the current database?</string>
+    <string name="settings_db_relocation_move">Move current database</string>
+    <string name="settings_db_relocation_copy">Copy current database</string>
+    <string name="settings_db_relocation_empty">Start with an empty database</string>
+    <string name="settings_db_restart_title">Restart required</string>
+    <string name="settings_db_restart_message">The new database location will be used after GranaWiz is restarted.</string>
+    <string name="settings_db_restart_close_now">Close now</string>
+    <string name="settings_db_restart_later">Later</string>
+    <string name="db_location_error_empty">Enter a location.</string>
+    <string name="db_location_error_extension">The file must have the .db extension.</string>
+    <string name="db_location_error_not_directory">The path is not a folder.</string>
+    <string name="db_location_error_not_writable">The folder cannot be written to.</string>
+    <string name="db_location_error_same_path">This database is already in use.</string>
+    <string name="db_location_error_not_sqlite">The existing file is not a GranaWiz database.</string>
+    <string name="db_location_error_not_found">File not found.</string>
+    <string name="db_location_error_save_failed">Could not save the settings file.</string>
+
+    <!-- ─── First run: database location ────────────────────────────────── -->
+    <string name="setup_db_title">Where should your data be stored?</string>
+    <string name="setup_db_description">Choose where GranaWiz will keep the database with your financial data. You can change it later in Settings.</string>
+    <string name="setup_db_default">Default location</string>
+    <string name="setup_db_custom">Custom location</string>
+    <string name="setup_db_custom_hint">The file granawiz.db will be created in the chosen folder.</string>
+    <string name="setup_db_existing">Use an existing database</string>
+    <string name="setup_db_existing_hint">Pick a GranaWiz database file (.db), with any name.</string>
+    <string name="setup_db_file_placeholder">Database file (.db)</string>
+    <string name="setup_db_file_dialog_title">Choose the database file</string>
+    <string name="setup_db_directory_placeholder">Folder for the database</string>
+    <string name="setup_db_browse">Browse…</string>
+    <string name="setup_db_dialog_title">Choose the database folder</string>
+    <string name="setup_db_continue">Continue</string>
+    <string name="setup_db_exit">Exit</string>
+
+    <!-- ─── Startup: database location error ────────────────────────────── -->
+    <string name="startup_db_location_error_title">Could not open the database</string>
+    <string name="startup_db_location_error_message">The configured database location cannot be accessed. Check that the folder or drive is available, or go back to the default location.</string>
+    <string name="startup_db_use_default">Use default location</string>
+    <string name="startup_db_close">Close</string>
+    <string name="startup_db_missing_title">Database not found</string>
+    <string name="startup_db_missing_message">The database file was not found at the configured location. If it is in a cloud folder or on an external drive, wait for it to sync or connect the drive, then open GranaWiz again.</string>
+    <string name="startup_db_choose_other">Choose another location</string>
+    <string name="startup_db_create_empty">Create empty database here</string>
 
 </resources>

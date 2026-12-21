@@ -2,6 +2,8 @@ package view.modules.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
@@ -18,6 +20,7 @@ import androidx.compose.ui.window.Dialog
 import com.felipegandra.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import utils.rememberSvgPainter
+import view.modules.settings.components.DatabaseLocationSection
 import view.modules.settings.components.InfoRow
 import view.modules.settings.components.SettingsItem
 import view.shared.DialogTitleBar
@@ -89,6 +92,7 @@ private val LANGUAGES = mapOf(
 @Composable
 fun SettingsScreen(
     onDismiss: () -> Unit,
+    onExitRequest: () -> Unit,
     viewModel: SettingsViewModel = remember { SettingsViewModel() },
 ) {
     Dialog(onDismissRequest = onDismiss) {
@@ -104,6 +108,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 30.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -111,6 +116,8 @@ fun SettingsScreen(
                 Divider(color = MaterialTheme.colors.onSurface)
                 AppearanceSection(viewModel = viewModel)
                 LocaleSection(viewModel = viewModel)
+                Divider(color = MaterialTheme.colors.onSurface)
+                DatabaseLocationSection(viewModel = viewModel, onExitRequest = onExitRequest)
                 Divider(color = MaterialTheme.colors.onSurface)
                 AppInfoSection()
             }

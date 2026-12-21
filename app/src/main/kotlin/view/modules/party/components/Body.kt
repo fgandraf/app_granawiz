@@ -29,8 +29,6 @@ import domain.enums.PartyType
 import application.party.usecases.ImportPartiesFromCsvUseCase
 import view.shared.*
 import viewModel.PartyViewModel
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
 import java.time.LocalDate
 
@@ -118,15 +116,9 @@ fun Body(
                             iconSize = 20.dp,
                             boxSize = 28.dp,
                             onClick = {
-                                val dialog = FileDialog(null as Frame?, strImportDialogTitle, FileDialog.LOAD)
-                                dialog.filenameFilter = java.io.FilenameFilter { _, name -> name.lowercase().endsWith(".csv") }
-                                dialog.isVisible = true
-                                val dir = dialog.directory
-                                val name = dialog.file
-                                dialog.dispose()
-                                if (dir != null && name != null) {
+                                FileChoosers.chooseOpenFile(strImportDialogTitle, listOf("csv"))?.let { file ->
                                     scope.launch(Dispatchers.IO) {
-                                        importReport = viewModel.importFromCsv(File(dir, name))
+                                        importReport = viewModel.importFromCsv(file)
                                     }
                                 }
                             }
@@ -138,16 +130,9 @@ fun Body(
                             iconSize = 20.dp,
                             boxSize = 28.dp,
                             onClick = {
-                                val dialog = FileDialog(null as Frame?, strExportDialogTitle, FileDialog.SAVE)
-                                dialog.file = defaultExportFileName
-                                dialog.isVisible = true
-                                val dir = dialog.directory
-                                val name = dialog.file
-                                dialog.dispose()
-                                if (dir != null && name != null) {
-                                    val safeName = if (name.endsWith(".csv")) name else "$name.csv"
+                                FileChoosers.chooseSaveFile(strExportDialogTitle, File(defaultExportFileName), "csv")?.let { file ->
                                     scope.launch(Dispatchers.IO) {
-                                        viewModel.exportToCsv(parties, File(dir, safeName))
+                                        viewModel.exportToCsv(parties, file)
                                     }
                                 }
                             }

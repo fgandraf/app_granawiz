@@ -37,8 +37,6 @@ import view.shared.*
 import view.theme.RedWarning
 import view.theme.YellowWarning
 import viewModel.ScheduleViewModel
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -292,15 +290,7 @@ private fun Body(
             groups = viewModel.groups,
             onClearFilters = { viewModel.clearFilters() },
             onExport = {
-                val dialog = FileDialog(null as Frame?, strExportDialogTitle, FileDialog.SAVE)
-                dialog.file = "agendamentos_${LocalDate.now()}.xlsx"
-                dialog.isVisible = true
-                val dir = dialog.directory
-                val name = dialog.file
-                dialog.dispose()
-                if (dir != null && name != null) {
-                    val safeName = if (name.endsWith(".xlsx")) name else "$name.xlsx"
-                    val target = File(dir, safeName)
+                FileChoosers.chooseSaveFile(strExportDialogTitle, File("agendamentos_${LocalDate.now()}.xlsx"), "xlsx")?.let { target ->
                     scope.launch(Dispatchers.IO) {
                         viewModel.exportToExcel(filtered, target)
                     }
