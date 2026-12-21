@@ -7,6 +7,7 @@
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
+    <string name="flag">Flag</string>
     <string name="add">Add</string>
     <string name="close">Close</string>
     <string name="next">Next</string>
@@ -93,11 +94,15 @@
 
     <!-- ─── Transactions ─────────────────────────────────────────────────── -->
     <string name="transactions_empty">No transactions found.</string>
+    <string name="transactions_installment_group">Installment</string>
     <string name="transaction_edit_income">Edit income</string>
     <string name="transaction_edit_expense">Edit expense</string>
     <string name="transaction_new_income">New income</string>
     <string name="transaction_new_expense">New expense</string>
+    <string name="transaction_new_transfer">New transfer</string>
     <string name="transaction_import_statement">Import statement</string>
+    <string name="form_field_destination_account">Destination account</string>
+    <string name="transfer_default_description">Transfer between accounts</string>
     <string name="transaction_export_dialog_title">Export transactions to CSV</string>
     <string name="transaction_delete_confirm">Are you sure you want to delete this transaction?</string>
     <string name="transaction_delete_schedule_warning">This transaction is part of an installment and will return to scheduled items.\n\nAre you sure you want to continue?</string>
@@ -146,6 +151,10 @@
     <string name="delete_party_no_other_parties">This %1$s has linked transactions but there are no other %1$s registered to transfer them to.</string>
     <string name="delete_party_reassign_label">Transfer transactions to:</string>
     <string name="delete_party_reassign_button">Move and delete</string>
+    <string name="party_export_dialog_title">Export parties to CSV</string>
+    <string name="party_import_dialog_title">Import parties from CSV</string>
+    <string name="party_import_result_title">Import completed</string>
+    <string name="party_import_result_message">%1$d imported, %2$d skipped (already existed), %3$d errors</string>
 
     <!-- ─── Schedules ─────────────────────────────────────────────────────── -->
     <string name="schedules_empty">No schedules found.</string>
@@ -161,6 +170,12 @@
     <string name="schedule_delete_title">How do you want to delete this schedule?</string>
     <string name="schedule_delete_only_this">Delete only this</string>
     <string name="schedule_delete_this_and_future">Delete this and all future ones</string>
+    <string name="schedule_installments_count">%1$d of %2$d installments</string>
+    <string name="schedule_recurring">Recurring</string>
+    <string name="schedule_pending_installments">Pending installments</string>
+    <string name="schedule_delete_series">Delete series</string>
+    <string name="schedule_delete_series_warning">This will delete the entire series and all its pending installments.\n\nAre you sure?</string>
+    <string name="schedule_delete_installment_warning">This will remove only this installment from the series.\n\nAre you sure?</string>
 
     <!-- ─── Import statement wizard ──────────────────────────────────────── -->
     <string name="import_title">Import statement</string>
@@ -305,6 +320,8 @@
 
     <!-- ─── Account icon selector ───────────────────────────────────────── -->
     <string name="account_icon_custom_title">Custom icon</string>
+    <string name="account_icon_svg_dialog_title">Select SVG file</string>
+    <string name="account_icon_svg_filter">SVG images (*.svg)</string>
     <string name="account_icon_custom_name_hint">Enter a name to identify this icon.</string>
 
     <!-- ─── Account delete ───────────────────────────────────────────────── -->
@@ -313,5 +330,56 @@
 
     <!-- ─── Schedule row ─────────────────────────────────────────────────── -->
     <string name="schedule_confirm_payment">Confirm payment of this schedule?</string>
+
+    <!-- ─── Database location ────────────────────────────────────────────── -->
+    <string name="settings_section_data">DATA</string>
+    <string name="settings_db_location">Database location</string>
+    <string name="settings_db_browse">Browse…</string>
+    <string name="settings_db_apply">Apply</string>
+    <string name="settings_db_dialog_title">Choose the database file</string>
+    <string name="settings_db_pending">Will be used after restarting: %1$s</string>
+    <string name="settings_db_relocation_title">New database location</string>
+    <string name="settings_db_relocation_message">There is no database at the new location yet. What should be done with the current database?</string>
+    <string name="settings_db_relocation_move">Move current database</string>
+    <string name="settings_db_relocation_copy">Copy current database</string>
+    <string name="settings_db_relocation_empty">Start with an empty database</string>
+    <string name="settings_db_restart_title">Restart required</string>
+    <string name="settings_db_restart_message">The new database location will be used after GranaWiz is restarted.</string>
+    <string name="settings_db_restart_close_now">Close now</string>
+    <string name="settings_db_restart_later">Later</string>
+    <string name="db_location_error_empty">Enter a location.</string>
+    <string name="db_location_error_extension">The file must have the .db extension.</string>
+    <string name="db_location_error_not_directory">The path is not a folder.</string>
+    <string name="db_location_error_not_writable">The folder cannot be written to.</string>
+    <string name="db_location_error_same_path">This database is already in use.</string>
+    <string name="db_location_error_not_sqlite">The existing file is not a GranaWiz database.</string>
+    <string name="db_location_error_not_found">File not found.</string>
+    <string name="db_location_error_save_failed">Could not save the settings file.</string>
+
+    <!-- ─── First run: database location ────────────────────────────────── -->
+    <string name="setup_db_title">Where should your data be stored?</string>
+    <string name="setup_db_description">Choose where GranaWiz will keep the database with your financial data. You can change it later in Settings.</string>
+    <string name="setup_db_default">Default location</string>
+    <string name="setup_db_custom">Custom location</string>
+    <string name="setup_db_custom_hint">The file granawiz.db will be created in the chosen folder.</string>
+    <string name="setup_db_existing">Use an existing database</string>
+    <string name="setup_db_existing_hint">Pick a GranaWiz database file (.db), with any name.</string>
+    <string name="setup_db_file_placeholder">Database file (.db)</string>
+    <string name="setup_db_file_dialog_title">Choose the database file</string>
+    <string name="setup_db_directory_placeholder">Folder for the database</string>
+    <string name="setup_db_browse">Browse…</string>
+    <string name="setup_db_dialog_title">Choose the database folder</string>
+    <string name="setup_db_continue">Continue</string>
+    <string name="setup_db_exit">Exit</string>
+
+    <!-- ─── Startup: database location error ────────────────────────────── -->
+    <string name="startup_db_location_error_title">Could not open the database</string>
+    <string name="startup_db_location_error_message">The configured database location cannot be accessed. Check that the folder or drive is available, or go back to the default location.</string>
+    <string name="startup_db_use_default">Use default location</string>
+    <string name="startup_db_close">Close</string>
+    <string name="startup_db_missing_title">Database not found</string>
+    <string name="startup_db_missing_message">The database file was not found at the configured location. If it is in a cloud folder or on an external drive, wait for it to sync or connect the drive, then open GranaWiz again.</string>
+    <string name="startup_db_choose_other">Choose another location</string>
+    <string name="startup_db_create_empty">Create empty database here</string>
 
 </resources>

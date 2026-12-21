@@ -8,8 +8,10 @@ import infrastructure.di.ApplicationContainer
 import application.transaction.TransactionHandler
 import domain.entity.*
 import domain.entity.account.BankAccount
+import domain.entity.account.CreditCardAccount
 import domain.enums.ScheduleFrequency
 import domain.enums.TransactionType
+import utils.computeBillingYearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,8 @@ class TransactionFormViewModel(
     fun setParty(party: Party?) { _party.value = party }
 
     var account by mutableStateOf(BankAccount())
+    var destinationAccount by mutableStateOf(BankAccount())
+    var isTransfer by mutableStateOf(false)
 
     private val _category = MutableStateFlow<Category?>(null)
     val category: StateFlow<Category?> = _category.asStateFlow()
@@ -102,6 +106,8 @@ class TransactionFormViewModel(
         transactionId = 0L
         _party.value = null
         account = BankAccount()
+        destinationAccount = BankAccount()
+        isTransfer = false
         _category.value = null
         subCategory = null
         _tags.value = listOf()
@@ -128,7 +134,19 @@ class TransactionFormViewModel(
     }
 
     fun save() {
-        if (transactionId != 0L) {
+        if (isTransfer) {
+            transactionHandler.saveTransfer(
+                source = account,
+                destination = destinationAccount,
+                amount = abs(balance),
+                date = startDate,
+                description = description,
+            )
+        } else if (transactionId != 0L) {
+            val creditCard = account as? CreditCardAccount
+            val billingYearMonth = creditCard?.let {
+                computeBillingYearMonth(startDate, originalDueDate, scheduleId, it.closingDay).toString()
+            }
             transactionHandler.saveTransaction(
                 Transaction(
                     id = transactionId,
@@ -144,6 +162,7 @@ class TransactionFormViewModel(
                     scheduleId = scheduleId,
                     originalDueDate = originalDueDate,
                     installment = installment,
+                    billingYearMonth = billingYearMonth,
                 )
             )
         } else {

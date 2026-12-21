@@ -37,7 +37,9 @@ import application.party.PartyHandler
 import application.party.usecases.AddNameUseCase
 import application.party.usecases.AddPartyUseCase
 import application.party.usecases.DeletePartyUseCase
+import application.party.usecases.ExportPartiesToCsvUseCase
 import application.party.usecases.FetchNamesUseCase
+import application.party.usecases.ImportPartiesFromCsvUseCase
 import application.party.usecases.ReassignAndDeletePartyUseCase
 import application.party.usecases.UpdateNameUseCase
 import application.party.usecases.UpdatePartyUseCase
@@ -53,8 +55,11 @@ import application.transaction.TransactionHandler
 import application.transaction.usecases.ExportTransactionsToCsvUseCase
 import application.transaction.usecases.FetchTransactionsUseCase
 import application.transaction.usecases.SaveTransactionUseCase
+import application.transaction.usecases.SaveTransferUseCase
 import application.userPreference.UserPreferenceHandler
+import application.userPreference.usecases.ChangeDatabaseLocationUseCase
 import domain.contracts.IAccountRepository
+import domain.contracts.IAppSettingsRepository
 import domain.contracts.ICategoryRepository
 import domain.contracts.IGroupRepository
 import domain.contracts.IPartyRepository
@@ -62,6 +67,7 @@ import domain.contracts.IScheduleRepository
 import domain.contracts.ITagRepository
 import domain.contracts.ITransactionRepository
 import domain.contracts.IUserPreferenceRepository
+import infrastructure.config.AppSettingsRepository
 import infrastructure.repository.AccountRepository
 import infrastructure.repository.CategoryRepository
 import infrastructure.repository.GroupRepository
@@ -81,9 +87,12 @@ object ApplicationContainer {
     private val tagRepository: ITagRepository = TagRepository()
     private val transactionRepository: ITransactionRepository = TransactionRepository()
     private val userPreferenceRepository: IUserPreferenceRepository = UserPreferenceRepository()
+    private val appSettingsRepository: IAppSettingsRepository = AppSettingsRepository()
 
     val accountHandler = AccountHandler(
         accountRepository = accountRepository,
+        transactionRepository = transactionRepository,
+        scheduleRepository = scheduleRepository,
         moveAccountPosition = MoveAccountPositionUseCase(accountRepository),
         updateAccountBalance = UpdateAccountBalanceUseCase(accountRepository),
         saveAccount = SaveAccountUseCase(accountRepository),
@@ -114,6 +123,8 @@ object ApplicationContainer {
         addNameUseCase = AddNameUseCase(partyRepository),
         updateNameUseCase = UpdateNameUseCase(partyRepository),
         fetchNamesUseCase = FetchNamesUseCase(partyRepository),
+        exportPartiesToCsvUseCase = ExportPartiesToCsvUseCase(),
+        importPartiesFromCsvUseCase = ImportPartiesFromCsvUseCase(partyRepository),
     )
 
     val tagHandler = TagHandler(tagRepository)
@@ -121,6 +132,7 @@ object ApplicationContainer {
     val transactionHandler = TransactionHandler(
         transactionRepository = transactionRepository,
         saveTransactionUseCase = SaveTransactionUseCase(transactionRepository),
+        saveTransferUseCase = SaveTransferUseCase(categoryRepository, partyRepository, transactionRepository, accountRepository),
         fetchTransactionsUseCase = FetchTransactionsUseCase(transactionRepository),
         exportTransactionsToCsvUseCase = ExportTransactionsToCsvUseCase(),
     )
@@ -134,7 +146,11 @@ object ApplicationContainer {
         exportSchedulesToExcelUseCase = ExportSchedulesToExcelUseCase(),
     )
 
-    val userPreferenceHandler = UserPreferenceHandler(userPreferenceRepository)
+    val userPreferenceHandler = UserPreferenceHandler(
+        dao = userPreferenceRepository,
+        appSettings = appSettingsRepository,
+        changeDatabaseLocationUseCase = ChangeDatabaseLocationUseCase(appSettingsRepository),
+    )
 
     private val resolvePartyByName = ResolvePartyByNameUseCase(partyRepository)
 
@@ -145,7 +161,6 @@ object ApplicationContainer {
         checkDuplicates = CheckDuplicatesUseCase(transactionRepository),
         importTransactions = ImportTransactionsUseCase(
             transactionHandler = transactionHandler,
-            accountHandler = accountHandler,
             resolveOrCreateParty = ResolveOrCreatePartyUseCase(partyRepository, resolvePartyByName),
             resolveOrCreateCategory = ResolveOrCreateCategoryUseCase(categoryHandler),
             resolveOrCreateTags = ResolveOrCreateTagsUseCase(tagRepository),

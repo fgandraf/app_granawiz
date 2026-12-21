@@ -55,6 +55,12 @@ class Transaction(
 
     @Column(name = "installment", columnDefinition = "TEXT") val installment: String = "1/1",
 
+    @Column(name = "is_transfer", columnDefinition = "INTEGER") val isTransfer: Boolean = false,
+
+    @Column(name = "is_flagged", columnDefinition = "INTEGER") val isFlagged: Boolean = false,
+
+    @Column(name = "billing_year_month", columnDefinition = "TEXT") val billingYearMonth: String? = null,
+
     ) : IFilterable {
 
     override fun toFilterEntry() = FilterEntry(
@@ -67,7 +73,7 @@ class Transaction(
         type = type,
     )
 
-    constructor() : this(0, Party(), BankAccount(), Category(), null, null, LocalDateTime.now(), "", 0.0, TransactionType.NEUTRAL, null, null, "1/1")
+    constructor() : this(0, Party(), BankAccount(), Category(), null, null, LocalDateTime.now(), "", 0.0, TransactionType.NEUTRAL, null, null, "1/1", false, false, null)
 
     fun copy(
         id: Long = this.id,
@@ -83,8 +89,11 @@ class Transaction(
         scheduleId: Long? = this.scheduleId,
         originalDueDate: LocalDateTime? = this.originalDueDate,
         installment: String = this.installment,
+        isTransfer: Boolean = this.isTransfer,
+        isFlagged: Boolean = this.isFlagged,
+        billingYearMonth: String? = this.billingYearMonth,
     ): Transaction {
-        return Transaction(id, party, account, category, subcategory, tags, date, description, balance, type, scheduleId, originalDueDate, installment)
+        return Transaction(id, party, account, category, subcategory, tags, date, description, balance, type, scheduleId, originalDueDate, installment, isTransfer, isFlagged, billingYearMonth)
     }
 
 
