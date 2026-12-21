@@ -17,10 +17,8 @@ import org.jetbrains.compose.resources.stringResource
 import view.shared.FocusableBox
 import view.shared.TextNormal
 import view.shared.TextSmall
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
-import java.io.FilenameFilter
+import view.shared.FileChoosers
 
 @Composable
 fun FilePickerField(
@@ -35,18 +33,7 @@ fun FilePickerField(
 
         val fileDialogTitle = stringResource(Res.string.import_file_dialog_title)
         FocusableBox(onClick = {
-            val dialog = FileDialog(null as Frame?, fileDialogTitle, FileDialog.LOAD)
-            dialog.filenameFilter = FilenameFilter { _, name ->
-                val lower = name.lowercase()
-                lower.endsWith(".ofx") || lower.endsWith(".csv")
-            }
-            dialog.isVisible = true
-            val dir = dialog.directory
-            val name = dialog.file
-            dialog.dispose()
-            if (dir != null && name != null) {
-                onFileSelected(File(dir, name))
-            }
+            FileChoosers.chooseOpenFile(fileDialogTitle, listOf("ofx", "csv"))?.let(onFileSelected)
         }) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

@@ -38,8 +38,6 @@ import view.modules.transactions.component.TotalFooter
 import view.modules.transactions.component.TransactionRow
 import view.shared.*
 import viewModel.TransactionViewModel
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
 import utils.computeBillingYearMonth
 import java.time.LocalDate
@@ -338,15 +336,7 @@ private fun Body(
             groups = viewModel.groups,
             onClearFilters = { viewModel.clearFilters() },
             onExport = {
-                val dialog = FileDialog(null as Frame?, strExportDialogTitle, FileDialog.SAVE)
-                dialog.file = "transacoes_${LocalDate.now()}.csv"
-                dialog.isVisible = true
-                val dir = dialog.directory
-                val name = dialog.file
-                dialog.dispose()
-                if (dir != null && name != null) {
-                    val safeName = if (name.endsWith(".csv")) name else "$name.csv"
-                    val target = File(dir, safeName)
+                FileChoosers.chooseSaveFile(strExportDialogTitle, File("transacoes_${LocalDate.now()}.csv"), "csv")?.let { target ->
                     scope.launch(Dispatchers.IO) {
                         viewModel.exportToCsv(displayedTransactions, target)
                     }

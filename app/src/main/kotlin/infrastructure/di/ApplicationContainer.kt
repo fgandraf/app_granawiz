@@ -57,7 +57,9 @@ import application.transaction.usecases.FetchTransactionsUseCase
 import application.transaction.usecases.SaveTransactionUseCase
 import application.transaction.usecases.SaveTransferUseCase
 import application.userPreference.UserPreferenceHandler
+import application.userPreference.usecases.ChangeDatabaseLocationUseCase
 import domain.contracts.IAccountRepository
+import domain.contracts.IAppSettingsRepository
 import domain.contracts.ICategoryRepository
 import domain.contracts.IGroupRepository
 import domain.contracts.IPartyRepository
@@ -65,6 +67,7 @@ import domain.contracts.IScheduleRepository
 import domain.contracts.ITagRepository
 import domain.contracts.ITransactionRepository
 import domain.contracts.IUserPreferenceRepository
+import infrastructure.config.AppSettingsRepository
 import infrastructure.repository.AccountRepository
 import infrastructure.repository.CategoryRepository
 import infrastructure.repository.GroupRepository
@@ -84,6 +87,7 @@ object ApplicationContainer {
     private val tagRepository: ITagRepository = TagRepository()
     private val transactionRepository: ITransactionRepository = TransactionRepository()
     private val userPreferenceRepository: IUserPreferenceRepository = UserPreferenceRepository()
+    private val appSettingsRepository: IAppSettingsRepository = AppSettingsRepository()
 
     val accountHandler = AccountHandler(
         accountRepository = accountRepository,
@@ -142,7 +146,11 @@ object ApplicationContainer {
         exportSchedulesToExcelUseCase = ExportSchedulesToExcelUseCase(),
     )
 
-    val userPreferenceHandler = UserPreferenceHandler(userPreferenceRepository)
+    val userPreferenceHandler = UserPreferenceHandler(
+        dao = userPreferenceRepository,
+        appSettings = appSettingsRepository,
+        changeDatabaseLocationUseCase = ChangeDatabaseLocationUseCase(appSettingsRepository),
+    )
 
     private val resolvePartyByName = ResolvePartyByNameUseCase(partyRepository)
 

@@ -18,13 +18,14 @@ fun Sidebar(
     currentScreen: Screen,
     showSettings: Boolean = false,
     onSettingsChange: (Boolean) -> Unit = {},
+    onExitRequest: () -> Unit = {},
     onScreenSelected: (Screen) -> Unit,
 ) {
 
     Row {
 
         Column(modifier = Modifier.width(229.5.dp).fillMaxHeight().background(MaterialTheme.colors.background)) {
-            Header(viewModel, showSettings = showSettings, onSettingsChange = onSettingsChange)
+            Header(viewModel, showSettings = showSettings, onSettingsChange = onSettingsChange, onExitRequest = onExitRequest)
             Main(Modifier.weight(1f), viewModel, currentScreen, onScreenSelected)
             Footer(viewModel)
         }

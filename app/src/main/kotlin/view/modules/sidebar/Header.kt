@@ -31,6 +31,7 @@ fun Header(
     viewModel: SidebarViewModel,
     showSettings: Boolean = false,
     onSettingsChange: (Boolean) -> Unit = {},
+    onExitRequest: () -> Unit = {},
 ) {
 
     Box(modifier = Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 20.dp)) {
@@ -40,7 +41,7 @@ fun Header(
                 onSettingsChange(true)
             }
             if (showSettings)
-                SettingsScreen(onDismiss = { onSettingsChange(false) })
+                SettingsScreen(onDismiss = { onSettingsChange(false) }, onExitRequest = onExitRequest)
         }
 
         val total by viewModel.total.collectAsState()

@@ -29,8 +29,6 @@ import utils.parseCustomIcon
 import utils.rememberAccountIconPainter
 import view.shared.*
 import java.io.File
-import javax.swing.JFileChooser
-import javax.swing.filechooser.FileNameExtensionFilter
 
 @Composable
 fun IconSelector(
@@ -43,6 +41,8 @@ fun IconSelector(
     var customIconName by remember { mutableStateOf("") }
     var customIconSuggestion by remember { mutableStateOf("") }
     var showNameDialog by remember { mutableStateOf(false) }
+    val strSvgDialogTitle = stringResource(Res.string.account_icon_svg_dialog_title)
+    val strSvgFilter = stringResource(Res.string.account_icon_svg_filter)
 
     if (showNameDialog && pendingFile != null) {
         val dismiss = {
@@ -136,15 +136,10 @@ fun IconSelector(
                 onDismissRequest = { expandedIcons = false },
                 onIconSelected = { fileName -> onIconSelected(fileName, null) },
                 onCustomIconRequest = {
-                    val chooser = JFileChooser().apply {
-                        dialogTitle = "Selecionar arquivo SVG"
-                        isAcceptAllFileFilterUsed = false
-                        fileFilter = FileNameExtensionFilter("Imagens SVG (*.svg)", "svg")
-                    }
-                    if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                        pendingFile = chooser.selectedFile
+                    FileChoosers.chooseOpenFile(strSvgDialogTitle, listOf("svg"), strSvgFilter)?.let { file ->
+                        pendingFile = file
                         customIconName = ""
-                        customIconSuggestion = chooser.selectedFile.nameWithoutExtension
+                        customIconSuggestion = file.nameWithoutExtension
                         showNameDialog = true
                     }
                 }
