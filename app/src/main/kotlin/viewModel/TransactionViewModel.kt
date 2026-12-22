@@ -9,9 +9,11 @@ import domain.entity.Subcategory
 import domain.entity.Tag
 import domain.entity.Transaction
 import domain.entity.account.BankAccount
+import domain.entity.account.CreditCardAccount
 import domain.enums.TransactionType
 import infrastructure.di.ApplicationContainer
 import kotlinx.coroutines.flow.*
+import utils.invoiceYearMonth
 import viewModel.shared.AppEvents
 import viewModel.shared.UiEvent
 import java.io.File
@@ -65,10 +67,16 @@ class TransactionViewModel(
     }
 
     val availableYears: Flow<List<Int>> = _transactions.map { list ->
-        list.map { tx ->
-            if (tx.scheduleId == null && tx.originalDueDate != null) tx.originalDueDate!!.year
-            else tx.date.year
-        }.distinct().sortedDescending()
+        list.map { yearOf(it) }.distinct().sortedDescending()
+    }
+
+    private fun yearOf(transaction: Transaction): Int {
+        val card = transaction.account as? CreditCardAccount
+        return when {
+            card != null -> invoiceYearMonth(transaction, card).year
+            transaction.scheduleId == null && transaction.originalDueDate != null -> transaction.originalDueDate!!.year
+            else -> transaction.date.year
+        }
     }
 
     val displayedTransactions: Flow<List<Transaction>> = combine(_transactions, _filters) { list, f ->
@@ -86,14 +94,7 @@ class TransactionViewModel(
                     (f.categoryItem.second != null && transaction.subcategory?.id == f.categoryItem.second!!.id)
             val matchesTag = f.tag == null || transaction.tags?.any { it.id == f.tag.id } == true
             val matchesType = f.type == null || transaction.type == f.type
-            val billingYear = when {
-                transaction.billingYearMonth != null ->
-                    transaction.billingYearMonth!!.substringBefore('-').toInt()
-                transaction.scheduleId == null && transaction.originalDueDate != null ->
-                    transaction.originalDueDate!!.year
-                else -> transaction.date.year
-            }
-            val matchesYear = f.year == null || billingYear == f.year
+            val matchesYear = f.year == null || yearOf(transaction) == f.year
             matchesSearch && matchesAccount && matchesCategory && matchesTag && matchesType && matchesYear
         }
     }

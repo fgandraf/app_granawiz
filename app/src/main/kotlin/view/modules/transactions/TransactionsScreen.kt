@@ -39,7 +39,7 @@ import view.modules.transactions.component.TransactionRow
 import view.shared.*
 import viewModel.TransactionViewModel
 import java.io.File
-import utils.computeBillingYearMonth
+import utils.invoiceYearMonth
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -256,12 +256,8 @@ private fun Body(
                     val creditCard = account as? CreditCardAccount
                     val monthTransactions = displayedTransactions
                         .groupBy { tx ->
-                            if (creditCard != null) {
-                                tx.billingYearMonth?.let { YearMonth.parse(it) }
-                                    ?: computeBillingYearMonth(tx.date, tx.originalDueDate, tx.scheduleId, creditCard.closingDay)
-                            } else {
-                                YearMonth.from(tx.date)
-                            }
+                            if (creditCard != null) invoiceYearMonth(tx, creditCard)
+                            else YearMonth.from(tx.date)
                         }
                         .mapValues { (_, txs) -> txs.sortedByDescending { it.date } }
                     val sortedMonths = monthTransactions.keys
