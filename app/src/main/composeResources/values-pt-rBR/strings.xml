@@ -95,7 +95,10 @@
     <!-- ─── Transactions ─────────────────────────────────────────────────── -->
     <string name="transactions_empty">Nenhuma transação encontrada.</string>
     <string name="transactions_installment_group">Parcelamento</string>
-    <string name="transactions_previous_balance">Saldo anterior:</string>
+    <string name="invoice_previous_balance">Acumulado da fatura anterior:</string>
+    <string name="invoice_month_credits">Créditos do mês atual:</string>
+    <string name="invoice_month_expenses">Gastos do mês atual:</string>
+    <string name="invoice_amount_due">Total a pagar:</string>
     <string name="transaction_edit_income">Editar receita</string>
     <string name="transaction_edit_expense">Editar despesa</string>
     <string name="transaction_new_income">Nova receita</string>

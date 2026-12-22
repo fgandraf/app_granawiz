@@ -4,7 +4,6 @@ import domain.entity.Transaction
 import domain.entity.account.CreditCardAccount
 import java.time.LocalDateTime
 import java.time.YearMonth
-import kotlin.math.roundToLong
 
 /** Month in which the invoice is paid, i.e. the one after the month it closes. See [invoiceYearMonth] for display. */
 fun computeBillingYearMonth(
@@ -44,8 +43,7 @@ fun invoiceYearMonth(transaction: Transaction, card: CreditCardAccount): YearMon
 fun previousBalances(transactions: List<Transaction>, card: CreditCardAccount): Map<YearMonth, Double> {
     var accumulated = 0.0
     return transactions.groupBy { invoiceYearMonth(it, card) }.toSortedMap().mapValues { (_, monthTransactions) ->
-        // Rounded to cents so that a settled invoice carries 0.00, not a floating-point residue.
-        val previous = (accumulated * 100).roundToLong() / 100.0
+        val previous = accumulated.roundToCents()
         accumulated += monthTransactions.sumOf { it.balance }
         previous
     }

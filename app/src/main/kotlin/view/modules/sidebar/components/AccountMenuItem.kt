@@ -28,6 +28,7 @@ import com.felipegandra.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import domain.entity.account.BankAccount
 import utils.formatCurrency
+import utils.roundToCents
 import view.modules.Screen
 import viewModel.UserPreferences
 import view.modules.accountForm.AccountForm
@@ -74,9 +75,10 @@ fun AccountMenuItem(
             val positiveBalanceColor = if (MaterialTheme.colors.isLight) lerp(MaterialTheme.colors.onPrimary, Color.Black, 0.2f) else MaterialTheme.colors.onPrimary.copy(green = 0.7f)
             val negativeBalanceColor = if (MaterialTheme.colors.isLight) MaterialTheme.colors.onError else MaterialTheme.colors.onError.copy(red = 1.5f)
 
+            val balance = account.balance.roundToCents()
             TextSmall(
-                text = formatCurrency(account.balance, UserPreferences.currencySymbol),
-                color = if (account.balance > 0f) positiveBalanceColor else if (account.balance < 0f) negativeBalanceColor else MaterialTheme.colors.primaryVariant,
+                text = formatCurrency(balance, UserPreferences.currencySymbol),
+                color = if (balance > 0f) positiveBalanceColor else if (balance < 0f) negativeBalanceColor else MaterialTheme.colors.primaryVariant,
             )
         }
 

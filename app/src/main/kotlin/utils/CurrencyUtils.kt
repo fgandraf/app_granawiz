@@ -2,6 +2,7 @@ package utils
 
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.roundToLong
 import viewModel.UserPreferences
 
 val brMoney: NumberFormat = NumberFormat.getCurrencyInstance().apply {
@@ -31,6 +32,9 @@ private fun numberFormatter(): NumberFormat = when (UserPreferences.currencyForm
     else -> toBrMoney
 }
 
-fun formatNumber(amount: Double): String = numberFormatter().format(amount)
+/** Drops the floating-point residue of summed amounts; also turns -0.0 into 0.0, which would print as "-0,00". */
+fun Double.roundToCents(): Double = (this * 100).roundToLong() / 100.0
 
-fun formatCurrency(amount: Double, symbol: String): String = "$symbol ${numberFormatter().format(amount)}"
+fun formatNumber(amount: Double): String = numberFormatter().format(amount.roundToCents())
+
+fun formatCurrency(amount: Double, symbol: String): String = "$symbol ${formatNumber(amount)}"

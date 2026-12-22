@@ -19,6 +19,7 @@ import com.felipegandra.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import domain.entity.Group
 import utils.formatCurrency
+import utils.roundToCents
 import viewModel.UserPreferences
 import view.modules.groupForm.GroupForm
 import view.shared.ClickableIcon
@@ -61,7 +62,7 @@ fun GroupMenuItem(
                     color = MaterialTheme.colors.primary,
                 )
 
-                val totalGroup = viewModel.fetchGroupBalance(group)
+                val totalGroup = viewModel.fetchGroupBalance(group).roundToCents()
                 val positiveBalanceColor = if (MaterialTheme.colors.isLight) lerp(MaterialTheme.colors.onPrimary, Color.Black, 0.2f) else MaterialTheme.colors.onPrimary.copy(green = 0.7f)
                 val negativeBalanceColor = if (MaterialTheme.colors.isLight) MaterialTheme.colors.onError else MaterialTheme.colors.onError.copy(red = 1.5f)
 
