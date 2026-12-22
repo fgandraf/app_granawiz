@@ -69,4 +69,27 @@ class CreditCardUtilsTest {
     fun `imported invoice due in the same month it closes stays in that month`() {
         assertEquals("2026-12", month(tx("2026-12-02", due = "2026-12-15"), card(closingDay = 5, dueDay = 15)))
     }
+
+    @Test
+    fun `unpaid part of an invoice is carried to the following months`() {
+        val transactions = listOf(
+            tx("2026-12-10").copy(balance = -100.0),
+            tx("2026-10-10").copy(balance = -2000.0),
+            tx("2026-11-03").copy(balance = 1500.0),
+        )
+
+        val balances = previousBalances(transactions, card).mapKeys { it.key.toString() }
+
+        assertEquals(mapOf("2026-10" to 0.0, "2026-11" to -2000.0, "2026-12" to -500.0), balances)
+    }
+
+    @Test
+    fun `settled invoice carries exactly zero`() {
+        val transactions = listOf(
+            tx("2026-10-10").copy(balance = -0.1), tx("2026-10-11").copy(balance = -0.2),
+            tx("2026-11-03").copy(balance = 0.3), tx("2026-12-03"),
+        )
+
+        assertEquals("0.0", previousBalances(transactions, card).values.last().toString())
+    }
 }

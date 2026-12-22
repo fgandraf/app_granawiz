@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.felipegandra.generated.resources.Res
+import com.felipegandra.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import utils.formatCurrency
 import viewModel.UserPreferences
 import view.shared.TextSmall
@@ -20,6 +23,7 @@ fun TotalFooter(
     modifier: Modifier = Modifier,
     incomeBalance: Double,
     outcomeBalance: Double,
+    previousBalance: Double? = null,
 ) {
 
     val corners = RoundedCornerShape(bottomEnd = 5.dp, bottomStart = 5.dp)
@@ -42,6 +46,17 @@ fun TotalFooter(
                 horizontalArrangement = Arrangement.End
             ) {
                 val currency = UserPreferences.currencySymbol
+                if (previousBalance != null) {
+                    TextSmall(
+                        text = stringResource(Res.string.transactions_previous_balance),
+                        modifier = Modifier.padding(end = 5.dp)
+                    )
+                    TextSmall(
+                        text = formatCurrency(previousBalance, currency),
+                        color = if (previousBalance >= 0.0) MaterialTheme.colors.onPrimary else MaterialTheme.colors.onError
+                    )
+                    TextSmall(text = " + ", modifier = Modifier.padding(horizontal = 5.dp))
+                }
                 TextSmall(
                     text = formatCurrency(incomeBalance, currency),
                     color = MaterialTheme.colors.onPrimary,
@@ -52,7 +67,7 @@ fun TotalFooter(
                     color = MaterialTheme.colors.onError,
                 )
                 TextSmall(text = " = ", modifier = Modifier.padding(horizontal = 5.dp))
-                val total: Double = incomeBalance - outcomeBalance
+                val total: Double = (previousBalance ?: 0.0) + incomeBalance - outcomeBalance
                 TextSmall(
                     text = formatCurrency(total, currency),
                     color = if (total >= 0.0) MaterialTheme.colors.onPrimary else MaterialTheme.colors.onError

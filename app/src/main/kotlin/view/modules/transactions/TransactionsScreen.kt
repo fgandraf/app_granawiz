@@ -37,9 +37,11 @@ import view.modules.transactions.component.MonthHeader
 import view.modules.transactions.component.TotalFooter
 import view.modules.transactions.component.TransactionRow
 import view.shared.*
+import viewModel.FilterState
 import viewModel.TransactionViewModel
 import java.io.File
 import utils.invoiceYearMonth
+import utils.previousBalances
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -243,6 +245,13 @@ private fun Body(
     val filters by viewModel.filters.collectAsState()
     val availableYears by viewModel.availableYears.collectAsState(emptyList())
 
+    // Hidden while filtering by anything but year: the footer would mix the full balance with partial totals.
+    val previousBalances = remember(transactionsState, account, filters) {
+        val onlyYearFiltered = filters.copy(year = null) == FilterState(year = null)
+        if (account is CreditCardAccount && onlyYearFiltered) previousBalances(transactionsState, account)
+        else emptyMap()
+    }
+
     Row(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.weight(1f)) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -269,6 +278,7 @@ private fun Body(
                             MonthSection(
                                 yearMonth = yearMonth,
                                 transactions = transactions,
+                                previousBalance = previousBalances[yearMonth],
                                 onTransactionClick = onTransactionClick,
                                 onTransactionDelete = { tx ->
                                     viewModel.deleteTransaction(tx)
@@ -340,6 +350,7 @@ private fun Body(
 private fun MonthSection(
     yearMonth: YearMonth,
     transactions: List<Transaction>,
+    previousBalance: Double?,
     onTransactionClick: (Transaction) -> Unit,
     onTransactionDelete: (Transaction) -> Unit,
     onTransactionFlag: (Transaction) -> Unit,
@@ -398,7 +409,12 @@ private fun MonthSection(
 
     val positive = transactions.filter { it.balance >= 0 }.sumOf { it.balance }
     val negative = transactions.filter { it.balance < 0 }.sumOf { it.balance } * -1
-    TotalFooter(modifier = Modifier.zIndex(1f), incomeBalance = positive, outcomeBalance = negative)
+    TotalFooter(
+        modifier = Modifier.zIndex(1f),
+        incomeBalance = positive,
+        outcomeBalance = negative,
+        previousBalance = previousBalance,
+    )
     Spacer(Modifier.height(30.dp))
 }
 
