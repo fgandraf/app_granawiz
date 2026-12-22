@@ -33,10 +33,7 @@ class TransactionViewModel(
     private val groupHandler: GroupHandler = ApplicationContainer.groupHandler,
 ) {
 
-    var selectedAccount = account
-    fun selectAccount(account: BankAccount) {
-        selectedAccount = account
-    }
+    val selectedAccount = account
 
     private val _transactions = MutableStateFlow(emptyList<Transaction>())
     val transactions: StateFlow<List<Transaction>> = _transactions.asStateFlow()
@@ -125,13 +122,6 @@ class TransactionViewModel(
     fun exportToCsv(transactions: List<Transaction>, file: File) {
         runCatching {
             transactionHandler.exportTransactionsToCsv(transactions, file)
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
-    }
-
-    fun updateBalance(accountId: Long, amount: Double) {
-        runCatching {
-            accountHandler.updateBalance(accountId, amount)
-            getTransactions()
         }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
     }
 }

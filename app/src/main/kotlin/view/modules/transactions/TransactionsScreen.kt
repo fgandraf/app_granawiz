@@ -197,8 +197,6 @@ fun TransactionsScreen(
         }
 
         if (showEditTransaction) {
-            val tx = selectedTransaction
-            if (tx != null && viewModel.selectedAccount == null) viewModel.selectAccount(tx.account)
             TransactionForm(
                 transaction = selectedTransaction,
                 transactionType = transactionType,
@@ -215,10 +213,6 @@ fun TransactionsScreen(
                     selectedTransaction = null
                     if (saved) {
                         viewModel.getTransactions()
-                        viewModel.selectedAccount?.let { acc ->
-                            val calculated = viewModel.transactions.value.sumOf { it.balance }
-                            viewModel.updateBalance(acc.id, calculated)
-                        }
                         onSidebarReload()
                     }
                 }

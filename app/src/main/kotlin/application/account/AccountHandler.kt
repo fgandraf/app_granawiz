@@ -26,5 +26,8 @@ class AccountHandler(
     fun moveAccountPosition(groups: List<Group>, account: BankAccount, direction: Int) =
         moveAccountPosition.execute(groups, account, direction)
     fun updateBalance(accountId: Long, balance: Double) = updateAccountBalance.execute(accountId, balance)
+    /** Sets the stored balance to the sum of the account's transactions. */
+    fun recalculateBalance(account: BankAccount) =
+        updateBalance(account.id, transactionRepository.getAllByAccount(account).sumOf { it.balance })
     fun saveAccount(account: BankAccount) = saveAccount.execute(account)
 }

@@ -3,6 +3,7 @@ package viewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import application.account.AccountHandler
 import application.schedule.ScheduleHandler
 import infrastructure.di.ApplicationContainer
 import application.transaction.TransactionHandler
@@ -21,6 +22,7 @@ import kotlin.math.abs
 class TransactionFormViewModel(
     private val scheduleHandler: ScheduleHandler = ApplicationContainer.scheduleHandler,
     private val transactionHandler: TransactionHandler = ApplicationContainer.transactionHandler,
+    private val accountHandler: AccountHandler = ApplicationContainer.accountHandler,
 ) {
 
     var id by mutableStateOf(0L)
@@ -51,6 +53,11 @@ class TransactionFormViewModel(
     var scheduleId by mutableStateOf<Long?>(null)
     var originalDueDate by mutableStateOf<LocalDateTime?>(null)
     var installment by mutableStateOf("1/1")
+
+    // Not editable in the form; kept so that saving an edit does not reset them.
+    // `isTransfer` is a different thing: it puts the form in "new transfer" mode.
+    private var editedIsTransfer = false
+    private var editedIsFlagged = false
 
     var frequency by mutableStateOf(ScheduleFrequency.ONCE)
     var interval by mutableStateOf(1)
@@ -94,6 +101,8 @@ class TransactionFormViewModel(
         scheduleId = transaction.scheduleId
         originalDueDate = transaction.originalDueDate
         installment = transaction.installment
+        editedIsTransfer = transaction.isTransfer
+        editedIsFlagged = transaction.isFlagged
         frequency = ScheduleFrequency.ONCE
         interval = 1
         dayOfMonth = null
@@ -162,6 +171,8 @@ class TransactionFormViewModel(
                     scheduleId = scheduleId,
                     originalDueDate = originalDueDate,
                     installment = installment,
+                    isTransfer = editedIsTransfer,
+                    isFlagged = editedIsFlagged,
                     billingYearMonth = billingYearMonth,
                 )
             )
@@ -186,6 +197,9 @@ class TransactionFormViewModel(
                 )
             )
         }
+
+        // Transfers already update both accounts; a past-dated schedule also creates a transaction.
+        if (!isTransfer) accountHandler.recalculateBalance(account)
     }
 
 }

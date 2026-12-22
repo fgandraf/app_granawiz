@@ -163,7 +163,10 @@ fun ScheduleScreen(
                     newType = null
                     backIcon = false
                     addresses = initialAddress
-                    if (saved) viewModel.getSchedules()
+                    if (saved) {
+                        viewModel.getSchedules()
+                        onSidebarReload()
+                    }
                 }
             )
         }
