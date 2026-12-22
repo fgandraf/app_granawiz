@@ -67,6 +67,8 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
         runCatching {
             partyHandler.reassignAndDelete(from, to)
             getParties()
+            if (_selectedParty.value?.id == from.id) _selectedParty.value = null
+            getNames()
         }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
     }
 
