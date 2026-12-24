@@ -105,37 +105,37 @@ fun Main(
                 TextSmall(text = stringResource(Res.string.sidebar_no_groups), italic = true)
             }
         else {
-            val expandedGroups = remember { mutableStateMapOf<String, Boolean>() }
+            val collapsedGroups by viewModel.collapsedGroups.collectAsState()
             groups.forEach { group ->
+                key(group.id) {
+                    val isExpanded = group.id !in collapsedGroups
+                    GroupMenuItem(
+                        viewModel = viewModel,
+                        group = group,
+                        isExpanded = isExpanded,
+                        toggleClick = { viewModel.toggleGroup(group) }
+                    )
 
-                val isExpanded = expandedGroups[group.name] ?: true
-                GroupMenuItem(
-                    viewModel = viewModel,
-                    group = group,
-                    isExpanded = isExpanded,
-                    toggleClick = { expandedGroups[group.name] = !isExpanded }
-                )
+                    AnimatedVisibility(
+                        visible = isExpanded,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
 
-
-                AnimatedVisibility(
-                    visible = isExpanded,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-
-                    Column {
-                        group.accounts.forEach { account ->
-                            AccountMenuItem(
-                                viewModel = viewModel,
-                                account = account,
-                                isActive = activeAccountId == account.id,
-                                screen = Screen.Transactions(account, showAddButton = true),
-                                onClick = { onScreenSelected(it); activeAccountId = account.id }
-                            )
+                        Column {
+                            group.accounts.forEach { account ->
+                                AccountMenuItem(
+                                    viewModel = viewModel,
+                                    account = account,
+                                    isActive = activeAccountId == account.id,
+                                    screen = Screen.Transactions(account, showAddButton = true),
+                                    onClick = { onScreenSelected(it); activeAccountId = account.id }
+                                )
+                            }
                         }
                     }
+                    Spacer(Modifier.height(5.dp))
                 }
-                Spacer(Modifier.height(5.dp))
             }
         }
 

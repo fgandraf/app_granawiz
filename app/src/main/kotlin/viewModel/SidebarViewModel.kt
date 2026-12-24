@@ -5,6 +5,7 @@ import domain.entity.account.BankAccount
 import application.account.AccountHandler
 import infrastructure.di.ApplicationContainer
 import application.group.GroupHandler
+import application.userPreference.UserPreferenceHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ import viewModel.shared.UiEvent
 class SidebarViewModel(
     private val groupHandler: GroupHandler = ApplicationContainer.groupHandler,
     private val accountHandler: AccountHandler = ApplicationContainer.accountHandler,
+    private val userPreferenceHandler: UserPreferenceHandler = ApplicationContainer.userPreferenceHandler,
 ) {
 
     private val _total = MutableStateFlow(0.0)
@@ -29,6 +31,22 @@ class SidebarViewModel(
     fun getGroups() {
         runCatching {
             _groups.value = groupHandler.fetchGroups()
+        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+    }
+
+    private val _collapsedGroups = MutableStateFlow(emptySet<Long>())
+    val collapsedGroups: StateFlow<Set<Long>> = _collapsedGroups.asStateFlow()
+    private fun getCollapsedGroups() {
+        runCatching {
+            _collapsedGroups.value = userPreferenceHandler.fetchCollapsedGroups()
+        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+    }
+
+    fun toggleGroup(group: Group) {
+        val collapsed = group.id !in _collapsedGroups.value
+        _collapsedGroups.value = if (collapsed) _collapsedGroups.value + group.id else _collapsedGroups.value - group.id
+        runCatching {
+            userPreferenceHandler.setGroupCollapsed(group.id, collapsed)
         }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
     }
 
@@ -79,6 +97,7 @@ class SidebarViewModel(
     }
 
     init {
+        getCollapsedGroups()
         reload()
     }
 }

@@ -46,6 +46,17 @@ class UserPreferenceHandler(
         dao.update(prefs)
     }
 
+    fun fetchCollapsedGroups(): Set<Long> = parseGroupIds(dao.get().collapsedGroups)
+
+    fun setGroupCollapsed(groupId: Long, collapsed: Boolean) {
+        val prefs = dao.get()
+        val ids = parseGroupIds(prefs.collapsedGroups)
+        prefs.collapsedGroups = (if (collapsed) ids + groupId else ids - groupId).joinToString(",")
+        dao.update(prefs)
+    }
+
+    private fun parseGroupIds(stored: String): Set<Long> = stored.split(",").mapNotNull { it.toLongOrNull() }.toSet()
+
     fun activeDatabasePath(): String = appSettings.activeDatabasePath()
 
     fun configuredDatabasePath(): String = appSettings.configuredDatabasePath()
