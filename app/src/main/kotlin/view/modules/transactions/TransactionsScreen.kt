@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Divider
 import androidx.compose.material.MaterialTheme
@@ -109,6 +109,11 @@ fun TransactionsScreen(
     val groups by viewModel.groups.collectAsState()
     val allAccounts = remember(groups) { groups.flatMap { it.accounts } }
 
+    // Kept here so the scroll position survives while the form replaces the list. The displayed list must
+    // live here too: restarting it empty would reset the scroll to the top.
+    val listState = remember(account) { LazyListState() }
+    val displayedTransactions by remember(viewModel) { viewModel.displayedTransactions }.collectAsState(emptyList())
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -139,6 +144,8 @@ fun TransactionsScreen(
                 showAddButton = showAddButton,
                 viewModel = viewModel,
                 account = account,
+                listState = listState,
+                displayedTransactions = displayedTransactions,
                 onTransactionClick = { transaction ->
                     addresses = addresses + PageAddress(
                         iconVector = PhosphorIcons.Regular.Pencil,
@@ -228,6 +235,8 @@ private fun Body(
     showAddButton: Boolean,
     viewModel: TransactionViewModel,
     account: BankAccount?,
+    listState: LazyListState,
+    displayedTransactions: List<Transaction>,
     onTransactionClick: (Transaction) -> Unit,
     onTransactionDeleted: () -> Unit,
     onAddGain: () -> Unit,
@@ -236,12 +245,10 @@ private fun Body(
     onImport: () -> Unit,
     onDismissAdd: () -> Unit,
 ) {
-    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var showAddDropDown by remember { mutableStateOf(false) }
     val strExportDialogTitle = stringResource(Res.string.transaction_export_dialog_title)
     val transactionsState by viewModel.transactions.collectAsState()
-    val displayedTransactions by viewModel.displayedTransactions.collectAsState(emptyList())
     val filters by viewModel.filters.collectAsState()
     val availableYears by viewModel.availableYears.collectAsState(emptyList())
 
