@@ -27,6 +27,10 @@ class AccountFormViewModel(private val accountHandler: AccountHandler = Applicat
     var closingDay by mutableStateOf(0)
     var dueDay by mutableStateOf(0)
 
+    // Stored values of the account being edited; both stay zero for a new account.
+    private var storedBalance = 0.0
+    private var storedOpenBalance = 0.0
+
 
     fun initializeFromAccount(account: BankAccount) {
         account.let {
@@ -38,18 +42,21 @@ class AccountFormViewModel(private val accountHandler: AccountHandler = Applicat
             group = it.group
             description = it.description
             position = it.position
+            storedBalance = it.balance
         }
         when (account.type) {
             AccountType.CHECKING -> {
                 (account as CheckingAccount).let {
-                    balance = it.balance
+                    balance = it.openBalance
+                    storedOpenBalance = it.openBalance
                     limit = it.overdraftLimit
                 }
             }
 
             AccountType.SAVINGS -> {
                 (account as SavingsAccount).let {
-                    balance = it.balance
+                    balance = it.openBalance
+                    storedOpenBalance = it.openBalance
                 }
             }
 
@@ -64,21 +71,23 @@ class AccountFormViewModel(private val accountHandler: AccountHandler = Applicat
     }
 
     fun saveAccount() {
+        // The form's balance is the opening balance: only its change affects the current balance.
+        val currentBalance = storedBalance + (balance - storedOpenBalance)
         val account: BankAccount = when (type) {
             AccountType.CHECKING -> CheckingAccount(
                 id = id, name = name, description = description,
                 position = position, icon = icon, iconSvg = iconSvg,
-                balance = balance, group = group, openBalance = balance, overdraftLimit = limit,
+                balance = currentBalance, group = group, openBalance = balance, overdraftLimit = limit,
             )
             AccountType.SAVINGS -> SavingsAccount(
                 id = id, name = name, description = description,
                 position = position, icon = icon, iconSvg = iconSvg,
-                balance = balance, group = group, openBalance = balance,
+                balance = currentBalance, group = group, openBalance = balance,
             )
             AccountType.CREDIT_CARD -> CreditCardAccount(
                 id = id, name = name, description = description,
                 position = position, icon = icon, iconSvg = iconSvg,
-                balance = 0.0, group = group, creditLimit = limit,
+                balance = storedBalance, group = group, creditLimit = limit,
                 closingDay = closingDay, dueDay = dueDay,
             )
         }
