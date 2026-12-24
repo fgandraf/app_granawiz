@@ -10,6 +10,7 @@ import infrastructure.di.ApplicationContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.slf4j.LoggerFactory
 import viewModel.shared.AppEvents
 import viewModel.shared.UiEvent
 import java.io.File
@@ -19,6 +20,13 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
     var errorMessage = derivedStateOf { partyHandler.errorMessage }
     fun clearError() {
         partyHandler.clearError()
+    }
+
+    private val logger = LoggerFactory.getLogger(PartyViewModel::class.java)
+
+    private fun reportFailure(error: Throwable) {
+        logger.error("Falha em operação de pagador/recebedor", error)
+        AppEvents.emit(UiEvent.Error(error.localizedMessage ?: "Erro desconhecido"))
     }
 
     private val _selectedParty = MutableStateFlow<Party?>(null)
@@ -37,7 +45,7 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
     fun getParties() {
         runCatching {
             _parties.value = partyHandler.fetchParties(_selectedType.value)
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
     }
 
     private val _partyNames = MutableStateFlow(emptyList<PartyName>())
@@ -45,21 +53,22 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
     fun getNames() {
         runCatching {
             _partyNames.value = partyHandler.fetchNames(_selectedParty.value)
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
     }
 
     fun deleteParty(party: Party): Boolean {
+        clearError()
         return runCatching {
             val success = partyHandler.deleteParty(party)
             if (success) getParties()
             success
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrDefault(false)
     }
 
     fun hasTransactions(party: Party): Boolean {
         return runCatching { partyHandler.hasTransactions(party) }
-            .onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+            .onFailure(::reportFailure)
             .getOrDefault(false)
     }
 
@@ -69,60 +78,64 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
             getParties()
             if (_selectedParty.value?.id == from.id) _selectedParty.value = null
             getNames()
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
     }
 
     fun deleteName(partyName: PartyName) {
         runCatching {
             partyHandler.deleteName(partyName)
             getNames()
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
     }
 
     fun addParty(name: String): Boolean {
+        clearError()
         return runCatching {
             val newParty = partyHandler.addParty(name, _selectedType.value) ?: return@runCatching false
             getParties()
             _selectedParty.value = newParty
             true
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrDefault(false)
     }
 
     fun updateParty(party: Party, name: String): Boolean {
+        clearError()
         return runCatching {
             val updatedParty = partyHandler.updateParty(party, name) ?: return@runCatching false
             getParties()
             _selectedParty.value = updatedParty
             true
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrDefault(false)
     }
 
     fun addName(name: String): Boolean {
+        clearError()
         return runCatching {
             val newPartyName = partyHandler.addName(name, _selectedParty.value!!) ?: return@runCatching false
             getParties(); getNames()
             _selectedName.value = newPartyName
             true
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrDefault(false)
     }
 
     fun updateName(partyName: PartyName, name: String): Boolean {
+        clearError()
         return runCatching {
             val updatedPartyName = partyHandler.updateName(partyName, name) ?: return@runCatching false
             getParties(); getNames()
             _selectedName.value = updatedPartyName
             true
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrDefault(false)
     }
 
     fun exportToCsv(parties: List<Party>, file: File) {
         runCatching {
             partyHandler.exportToCsv(parties, file)
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
     }
 
     fun importFromCsv(file: File): ImportPartiesFromCsvUseCase.Report? {
@@ -130,7 +143,7 @@ class PartyViewModel(type: PartyType, private val partyHandler: PartyHandler = A
             val report = partyHandler.importFromCsv(file, _selectedType.value)
             getParties()
             report
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure(::reportFailure)
          .getOrNull()
     }
 }

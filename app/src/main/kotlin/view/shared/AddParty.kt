@@ -17,11 +17,13 @@ fun AddParty(viewModel: PartyViewModel) {
         confirmationClick = { success = viewModel.addParty(name = value.value) },
         alertDialogContent = {
             if (!success) {
-                SimpleAlertDialog(
-                    onDismissRequest = { viewModel.clearError(); success = true },
-                    title = stringResource(Res.string.error_name_already_exists),
-                    message = viewModel.errorMessage.value!!
-                )
+                viewModel.errorMessage.value?.let { message ->
+                    SimpleAlertDialog(
+                        onDismissRequest = { viewModel.clearError(); success = true },
+                        title = stringResource(Res.string.error_name_already_exists),
+                        message = message
+                    )
+                }
             }
         }
     )

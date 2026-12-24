@@ -28,11 +28,13 @@ fun PartyNameListItem(
         onUpdateConfirmation = { updatedSuccess = viewModel.updateName(item, it) },
         onUpdateFail = {
             if (!updatedSuccess) {
-                SimpleAlertDialog(
-                    onDismissRequest = { viewModel.clearError(); updatedSuccess = true },
-                    title = stringResource(Res.string.error_association_already_exists),
-                    message = viewModel.errorMessage.value!!
-                )
+                viewModel.errorMessage.value?.let { message ->
+                    SimpleAlertDialog(
+                        onDismissRequest = { viewModel.clearError(); updatedSuccess = true },
+                        title = stringResource(Res.string.error_association_already_exists),
+                        message = message
+                    )
+                }
             }
         },
         onContentClick = null,

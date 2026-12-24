@@ -12,6 +12,7 @@ class UpdateNameUseCase(private val partyRepository: IPartyRepository) {
             return Pair("O nome \"${name}\" já está vinculado à \"${existingName.party.name}\".", null)
 
         val updatedPartyName = PartyName(id = partyName.id, name = name, party = partyName.party)
+        partyRepository.updateName(updatedPartyName)
         return Pair("Associação vinculada com sucesso!", updatedPartyName)
     }
 

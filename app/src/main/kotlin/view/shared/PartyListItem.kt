@@ -31,18 +31,22 @@ fun PartyListItem(
         onUpdateConfirmation = { updatedSuccess = viewModel.updateParty(item, it) },
         onUpdateFail = {
             if (!updatedSuccess) {
-                SimpleAlertDialog(
-                    onDismissRequest = { viewModel.clearError(); updatedSuccess = true },
-                    title = stringResource(Res.string.error_name_already_exists),
-                    message = viewModel.errorMessage.value!!
-                )
+                viewModel.errorMessage.value?.let { message ->
+                    SimpleAlertDialog(
+                        onDismissRequest = { viewModel.clearError(); updatedSuccess = true },
+                        title = stringResource(Res.string.error_name_already_exists),
+                        message = message
+                    )
+                }
             }
             if (!deleteSuccess) {
-                SimpleAlertDialog(
-                    onDismissRequest = { viewModel.clearError(); deleteSuccess = true },
-                    title = stringResource(Res.string.error_delete_party_title),
-                    message = viewModel.errorMessage.value!!
-                )
+                viewModel.errorMessage.value?.let { message ->
+                    SimpleAlertDialog(
+                        onDismissRequest = { viewModel.clearError(); deleteSuccess = true },
+                        title = stringResource(Res.string.error_delete_party_title),
+                        message = message
+                    )
+                }
             }
         },
         onContentClick = {

@@ -6,6 +6,7 @@ import domain.entity.PartyName
 import domain.enums.PartyType
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -39,6 +40,7 @@ class UpdateNameUseCaseTest {
         assertEquals("New Alias", updated!!.name)
         assertEquals(5L, updated.id)
         assertEquals(party, updated.party)
+        verify { repo.updateName(updated) }
     }
 
     @Test
