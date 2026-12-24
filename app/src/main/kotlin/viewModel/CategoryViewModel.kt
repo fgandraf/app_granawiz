@@ -39,13 +39,40 @@ class CategoryViewModel(private val categoryHandler: CategoryHandler = Applicati
 
     private val _selectedType = MutableStateFlow(CategoryType.INCOME)
     val selectedType: StateFlow<CategoryType> = _selectedType.asStateFlow()
-    fun selectType(type: CategoryType) { _selectedType.value = type }
+    fun selectType(type: CategoryType) {
+        if (_selectedType.value != type) clearSelection()
+        _selectedType.value = type
+    }
+
+    private fun clearSelection() {
+        _selectedCategory.value = Category()
+        _subcategories.value = emptyList()
+    }
 
     fun deleteCategory(category: Category) {
         runCatching {
-            categoryHandler.deleteCategory(category)
-            getCategories(category.type)
+            val error = categoryHandler.deleteCategory(category)
+            if (error != null) AppEvents.emit(UiEvent.Error(error))
+            else onCategoryRemoved(category)
         }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+    }
+
+    fun hasTransactions(category: Category): Boolean? {
+        return runCatching { categoryHandler.hasTransactions(category) }
+            .onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+            .getOrNull()
+    }
+
+    fun reassignAndDelete(from: Category, to: Category) {
+        runCatching {
+            categoryHandler.reassignAndDelete(from, to)
+            onCategoryRemoved(from)
+        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+    }
+
+    private fun onCategoryRemoved(category: Category) {
+        getCategories(category.type)
+        if (_selectedCategory.value.id == category.id) clearSelection()
     }
 
     fun deleteSubcategory(subcategory: Subcategory) {

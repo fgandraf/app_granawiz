@@ -14,10 +14,12 @@ class ReassignAndDeletePartyUseCase {
         val managedTo = session.find(Party::class.java, to.id)
         val managedFrom = session.find(Party::class.java, from.id)
 
-        session.createMutationQuery("UPDATE Transaction t SET t.party = :to WHERE t.party = :from")
-            .setParameter("to", managedTo)
-            .setParameter("from", managedFrom)
-            .executeUpdate()
+        listOf("Transaction", "Schedule").forEach { entity ->
+            session.createMutationQuery("UPDATE $entity e SET e.party = :to WHERE e.party = :from")
+                .setParameter("to", managedTo)
+                .setParameter("from", managedFrom)
+                .executeUpdate()
+        }
 
         keepNameOnTarget(session, managedFrom, managedTo)
         session.remove(managedFrom)

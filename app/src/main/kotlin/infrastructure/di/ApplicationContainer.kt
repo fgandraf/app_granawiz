@@ -7,6 +7,7 @@ import application.account.usecases.UpdateAccountBalanceUseCase
 import application.category.CategoryHandler
 import application.category.usecases.DeleteCategoryUseCase
 import application.category.usecases.DeleteSubcategoryUseCase
+import application.category.usecases.ReassignAndDeleteCategoryUseCase
 import application.category.usecases.FetchSubcategoriesUseCase
 import application.category.usecases.UpdateCategoryUseCase
 import application.category.usecases.UpdateSubcategoryUseCase
@@ -105,6 +106,7 @@ object ApplicationContainer {
         updateSubcategory = UpdateSubcategoryUseCase(categoryRepository),
         deleteCategory = DeleteCategoryUseCase(categoryRepository),
         deleteSubcategory = DeleteSubcategoryUseCase(),
+        reassignAndDeleteCategory = ReassignAndDeleteCategoryUseCase(),
     )
 
     val groupHandler = GroupHandler(

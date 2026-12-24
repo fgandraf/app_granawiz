@@ -14,6 +14,7 @@ interface IPartyRepository {
 
     fun getPartyByNameAndType(name: String, type: PartyType): Party?
 
+    /** Also true when only schedules use the party, since they generate transactions. */
     fun hasTransactions(party: Party): Boolean
 
     fun reassignTransactions(from: Party, to: Party)

@@ -34,26 +34,28 @@ import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.Warning
 import com.felipegandra.generated.resources.Res
 import com.felipegandra.generated.resources.*
-import domain.entity.Party
 import org.jetbrains.compose.resources.stringResource
 import view.theme.DefaultFont
 import view.theme.RedWarning
 
 @Composable
-fun DialogReassignAndDelete(
+fun <T> DialogReassignAndDelete(
     title: String,
     icon: ImageVector,
-    party: Party,
-    partyTypeName: String,
-    otherParties: List<Party>,
-    onConfirm: (Party) -> Unit,
+    objectName: String,
+    message: String,
+    emptyMessage: String,
+    options: List<T>,
+    optionKey: (T) -> Long,
+    optionName: (T) -> String,
+    onConfirm: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var selectedParty by remember { mutableStateOf<Party?>(null) }
+    var selected by remember { mutableStateOf<T?>(null) }
     var filterText by remember { mutableStateOf("") }
-    val filteredParties = remember(filterText, otherParties) {
-        if (filterText.isBlank()) otherParties
-        else otherParties.filter { it.name.contains(filterText, ignoreCase = true) }
+    val filteredOptions = remember(filterText, options) {
+        if (filterText.isBlank()) options
+        else options.filter { optionName(it).contains(filterText, ignoreCase = true) }
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -77,7 +79,7 @@ fun DialogReassignAndDelete(
                 )
                 Spacer(Modifier.height(15.dp))
                 Text(
-                    text = party.name,
+                    text = objectName,
                     color = MaterialTheme.colors.secondary,
                     fontWeight = FontWeight.Medium,
                     fontFamily = DefaultFont,
@@ -113,22 +115,22 @@ fun DialogReassignAndDelete(
                     )
                 }
 
-                if (otherParties.isEmpty()) {
+                if (options.isEmpty()) {
                     TextNormal(
-                        text = stringResource(Res.string.delete_party_no_other_parties, partyTypeName),
+                        text = emptyMessage,
                         color = MaterialTheme.colors.primary,
                         align = TextAlign.Justify,
                         lineHeight = 16.sp
                     )
                 } else {
                     TextNormal(
-                        text = stringResource(Res.string.delete_party_has_transactions, partyTypeName),
+                        text = message,
                         color = MaterialTheme.colors.primary,
                         align = TextAlign.Justify,
                         lineHeight = 16.sp
                     )
                     TextSmall(
-                        text = stringResource(Res.string.delete_party_reassign_label),
+                        text = stringResource(Res.string.delete_reassign_label),
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     SearchField(
@@ -145,8 +147,8 @@ fun DialogReassignAndDelete(
                                 .border(1.dp, MaterialTheme.colors.onSurface, RoundedCornerShape(4.dp))
                                 .clip(RoundedCornerShape(4.dp))
                         ) {
-                            items(filteredParties) { target ->
-                                val isSelected = selectedParty?.id == target.id
+                            items(filteredOptions, key = { optionKey(it) }) { target ->
+                                val isSelected = selected?.let(optionKey) == optionKey(target)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -155,12 +157,12 @@ fun DialogReassignAndDelete(
                                             else Color.Transparent
                                         )
                                         .pointerHoverIcon(PointerIcon.Hand)
-                                        .clickable { selectedParty = target }
+                                        .clickable { selected = target }
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    TextNormal(text = target.name)
+                                    TextNormal(text = optionName(target))
                                     if (isSelected)
                                         Icon(
                                             imageVector = PhosphorIcons.Light.Check,
@@ -169,7 +171,7 @@ fun DialogReassignAndDelete(
                                             modifier = Modifier.size(16.dp)
                                         )
                                 }
-                                if (target.id != filteredParties.last().id)
+                                if (optionKey(target) != optionKey(filteredOptions.last()))
                                     Divider(Modifier.background(MaterialTheme.colors.onSurface))
                             }
                         }
@@ -187,15 +189,15 @@ fun DialogReassignAndDelete(
                 modifier = Modifier.fillMaxWidth().padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (otherParties.isNotEmpty()) {
+                if (options.isNotEmpty()) {
                     DefaultButton(
                         modifier = Modifier.fillMaxWidth(),
-                        confirmed = selectedParty != null,
+                        confirmed = selected != null,
                         color = RedWarning,
-                        text = stringResource(Res.string.delete_party_reassign_button),
+                        text = stringResource(Res.string.delete_reassign_button),
                         textColor = Color.White
                     ) {
-                        onConfirm(selectedParty!!)
+                        onConfirm(selected!!)
                     }
                 }
                 DefaultButton(

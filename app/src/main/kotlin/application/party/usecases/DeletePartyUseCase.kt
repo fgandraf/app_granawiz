@@ -7,7 +7,7 @@ class DeletePartyUseCase(private val partyRepository: IPartyRepository) {
 
     fun execute(party: Party): String? {
         if (partyRepository.hasTransactions(party))
-            return "Este registro possui transações vinculadas e não pode ser excluído."
+            return "Este registro possui transações ou agendamentos vinculados e não pode ser excluído."
         partyRepository.delete(party)
         return null
     }

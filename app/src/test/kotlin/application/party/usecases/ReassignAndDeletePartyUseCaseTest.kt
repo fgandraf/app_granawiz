@@ -109,6 +109,26 @@ class ReassignAndDeletePartyUseCaseTest {
     }
 
     @Test
+    fun `schedules follow to the target`() {
+        val from = party("NETFLIX.COM")
+        val to = party("Netflix")
+        tx { session ->
+            session.createNativeMutationQuery(
+                "INSERT INTO tbl_schedules (party_id, start_date, description, balance, type, frequency) " +
+                    "VALUES (${from.id}, '2026-01-01 00:00:00', 'x', 10, 'EXPENSE', 'MONTHLY')"
+            ).executeUpdate()
+        }
+
+        reassign(from, to)
+
+        assertFalse(exists(from))
+        val owner = tx {
+            it.createNativeQuery("SELECT party_id FROM tbl_schedules", Long::class.javaObjectType).singleResult
+        }
+        assertEquals(to.id, owner)
+    }
+
+    @Test
     fun `transactions follow to the target`() {
         val from = party("NETFLIX.COM")
         val to = party("Netflix")

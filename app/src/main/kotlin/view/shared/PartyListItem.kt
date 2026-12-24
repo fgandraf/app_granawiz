@@ -68,9 +68,12 @@ fun PartyListItem(
                 DialogReassignAndDelete(
                     title = stringResource(Res.string.delete_party_title, type),
                     icon = iconResource,
-                    party = item,
-                    partyTypeName = type,
-                    otherParties = otherParties,
+                    objectName = item.name,
+                    message = stringResource(Res.string.delete_party_has_transactions, type),
+                    emptyMessage = stringResource(Res.string.delete_party_no_other_parties, type),
+                    options = otherParties,
+                    optionKey = { it.id },
+                    optionName = { it.name },
                     onConfirm = { target ->
                         viewModel.reassignAndDelete(item, target)
                         deleteDialogIsVisible.value = false

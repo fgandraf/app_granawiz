@@ -3,9 +3,9 @@ package infrastructure.repository
 import domain.contracts.IPartyRepository
 import domain.entity.Party
 import domain.entity.PartyName
-import domain.entity.Transaction
 import domain.enums.PartyType
 import infrastructure.config.HibernateUtil
+import infrastructure.config.transactional
 
 class PartyRepository : IPartyRepository {
 
@@ -76,18 +76,12 @@ class PartyRepository : IPartyRepository {
     }
 
 
-    override fun hasTransactions(party: Party): Boolean {
-        val session = sessionFactory.openSession()
-        session.beginTransaction()
-        val cb = session.criteriaBuilder
-        val cq = cb.createQuery(Long::class.java)
-        val root = cq.from(Transaction::class.java)
-        cq.select(cb.count(root))
-        cq.where(cb.equal(root.get<Party>("party"), party))
-        val count = session.createQuery(cq).singleResult
-        session.transaction.commit()
-        session.close()
-        return count > 0
+    override fun hasTransactions(party: Party): Boolean = transactional { session ->
+        listOf("Transaction", "Schedule").any { entity ->
+            session.createSelectionQuery(
+                "SELECT COUNT(e) FROM $entity e WHERE e.party.id = :id", Long::class.javaObjectType
+            ).setParameter("id", party.id).singleResult > 0
+        }
     }
 
     override fun reassignTransactions(from: Party, to: Party) {

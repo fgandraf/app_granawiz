@@ -134,6 +134,8 @@
     <string name="category_type_income">Income</string>
     <string name="delete_category_title">Delete category</string>
     <string name="delete_category_confirm">This will permanently delete the category %1$s and remove all associations made to it.</string>
+    <string name="delete_category_has_transactions">This category has linked transactions or schedules. Select another category to transfer them to before deleting:</string>
+    <string name="delete_category_no_other_categories">This category has linked transactions or schedules but there is no other category of the same type to transfer them to.</string>
     <string name="delete_subcategory_title">Delete subcategory</string>
     <string name="delete_subcategory_confirm">This will permanently delete the subcategory %1$s and remove all associations made to it.</string>
 
@@ -151,10 +153,10 @@
     <string name="delete_party_confirm">This will permanently delete the %1$s %2$s and remove all associations made to it.</string>
     <string name="delete_party_name_title">Delete name</string>
     <string name="delete_party_name_confirm">This will permanently delete the name %1$s and remove all associations made to it.</string>
-    <string name="delete_party_has_transactions">This %1$s has linked transactions. Select another %1$s to transfer all transactions to before deleting:</string>
-    <string name="delete_party_no_other_parties">This %1$s has linked transactions but there are no other %1$s registered to transfer them to.</string>
-    <string name="delete_party_reassign_label">Transfer transactions to:</string>
-    <string name="delete_party_reassign_button">Move and delete</string>
+    <string name="delete_party_has_transactions">This %1$s has linked transactions or schedules. Select another %1$s to transfer them to before deleting:</string>
+    <string name="delete_party_no_other_parties">This %1$s has linked transactions or schedules but there are no other %1$s registered to transfer them to.</string>
+    <string name="delete_reassign_label">Transfer to:</string>
+    <string name="delete_reassign_button">Move and delete</string>
     <string name="party_export_dialog_title">Export parties to CSV</string>
     <string name="party_import_dialog_title">Import parties from CSV</string>
     <string name="party_import_result_title">Import completed</string>

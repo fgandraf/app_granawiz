@@ -5,6 +5,7 @@ import domain.entity.Category
 import domain.entity.Subcategory
 import domain.enums.CategoryType
 import infrastructure.config.HibernateUtil
+import infrastructure.config.transactional
 import org.hibernate.Hibernate
 
 class CategoryRepository : ICategoryRepository {
@@ -51,12 +52,17 @@ class CategoryRepository : ICategoryRepository {
         return result
     }
 
-    override fun delete(category: Category) {
-        val session = sessionFactory.openSession()
-        session.beginTransaction()
-        session.remove(category)
-        session.transaction.commit()
-        session.close()
+    override fun hasTransactions(category: Category): Boolean = transactional { session ->
+        listOf("Transaction", "Schedule").any { entity ->
+            session.createSelectionQuery(
+                "SELECT COUNT(e) FROM $entity e WHERE e.category.id = :id", Long::class.javaObjectType
+            ).setParameter("id", category.id).singleResult > 0
+        }
+    }
+
+    override fun delete(category: Category) = transactional { session ->
+        // Loaded by id: the subcategories of the detached instance may be stale.
+        session.remove(session.find(Category::class.java, category.id))
     }
 
     override fun deleteSubcategory(subcategory: Subcategory) {

@@ -36,11 +36,12 @@ import view.modules.categories.components.ListTypeItem
 import view.shared.AddListItem
 import view.shared.DefaultScreenHeader
 import view.shared.DialogDelete
+import view.shared.DialogReassignAndDelete
 import viewModel.CategoryViewModel
 
 @Composable
 fun CategoriesScreen(
-    viewModel: CategoryViewModel = CategoryViewModel(),
+    viewModel: CategoryViewModel = remember { CategoryViewModel() },
 ) {
 
     var addCategoryButton by remember { mutableStateOf<Boolean>(false) }
@@ -123,6 +124,7 @@ fun CategoriesScreen(
 
                     val categories by viewModel.categories.collectAsState()
                     val subCategories by viewModel.subcategories.collectAsState()
+                    val selectedCategory by viewModel.selectedCategory.collectAsState()
 
                     //===== SECOND COLUMN
                     Row(modifier = Modifier.weight(3f).fillMaxHeight()) {
@@ -135,6 +137,13 @@ fun CategoriesScreen(
                         ) {
                             val listState = rememberLazyListState()
                             var activeCategory by remember { mutableStateOf(Category()) }
+
+                            LaunchedEffect(selectedCategory) {
+                                if (selectedCategory.id == 0L && activeCategory.id != 0L) {
+                                    activeCategory = Category()
+                                    addSubcategoryButton = false
+                                }
+                            }
 
                             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
 
@@ -163,14 +172,41 @@ fun CategoriesScreen(
                                             addSubcategoryButton = true
                                         },
                                         deleteDialog = {
-                                            DialogDelete(
-                                                title = stringResource(Res.string.delete_category_title),
-                                                icon = PhosphorIcons.Light.Shapes,
-                                                objectName = category.name,
-                                                alertText = stringResource(Res.string.delete_category_confirm, category.name),
-                                                onClickButton = { viewModel.deleteCategory(category) },
-                                                onDismiss = { deleteDialogIsVisible.value = false }
-                                            )
+                                            val hasTransactions = remember(category.id) { viewModel.hasTransactions(category) }
+                                            val dismiss = { deleteDialogIsVisible.value = false }
+
+                                            when (hasTransactions) {
+                                                true -> DialogReassignAndDelete(
+                                                    title = stringResource(Res.string.delete_category_title),
+                                                    icon = PhosphorIcons.Light.Shapes,
+                                                    objectName = category.name,
+                                                    message = stringResource(Res.string.delete_category_has_transactions),
+                                                    emptyMessage = stringResource(Res.string.delete_category_no_other_categories),
+                                                    options = categories.filter { it.id != category.id && it.type == category.type },
+                                                    optionKey = { it.id },
+                                                    optionName = { it.name },
+                                                    onConfirm = { target ->
+                                                        dismiss()
+                                                        viewModel.reassignAndDelete(category, target)
+                                                    },
+                                                    onDismiss = dismiss
+                                                )
+
+                                                false -> DialogDelete(
+                                                    title = stringResource(Res.string.delete_category_title),
+                                                    icon = PhosphorIcons.Light.Shapes,
+                                                    objectName = category.name,
+                                                    alertText = stringResource(Res.string.delete_category_confirm, category.name),
+                                                    onClickButton = {
+                                                        dismiss()
+                                                        viewModel.deleteCategory(category)
+                                                    },
+                                                    onDismiss = dismiss
+                                                )
+
+                                                // The check failed and was already reported.
+                                                null -> LaunchedEffect(Unit) { dismiss() }
+                                            }
                                         }
                                     )
 
