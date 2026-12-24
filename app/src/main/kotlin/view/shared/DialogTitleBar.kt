@@ -49,6 +49,5 @@ fun DialogTitleBar(
                 }
             }
         }
-        //Divider(Modifier.background(MaterialTheme.colors.onSurface))
     }
 }

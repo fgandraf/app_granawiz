@@ -12,16 +12,11 @@ import kotlinx.coroutines.flow.update
 import java.util.*
 
 data class DatabaseLocationState(
-    /** Database used by this session. */
     val activePath: String = "",
-    /** Text in the field. */
     val input: String = "",
-    /** Configured for the next startup, when different from [activePath]. */
     val pendingPath: String? = null,
     val error: DatabaseLocationError? = null,
-    /** Unexpected failure while saving the parameter file. */
     val saveFailed: Boolean = false,
-    /** Target does not exist yet: ask whether to move, copy or start empty. */
     val askRelocation: Boolean = false,
     val showRestartDialog: Boolean = false,
 ) {
@@ -58,8 +53,6 @@ class SettingsViewModel(private val handler: UserPreferenceHandler = Application
         UserPreferences.titleBarStyle = style
         handler.updateTitleBarStyle(style)
     }
-
-    // ─── Database location ──────────────────────────────────────────────
 
     fun onDatabasePathInput(value: String) {
         _dbState.update { it.copy(input = value, error = null, saveFailed = false) }

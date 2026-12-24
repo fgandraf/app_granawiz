@@ -18,7 +18,6 @@ class DatabaseNotFoundException(val path: String) : RuntimeException("Database f
 /** Resolves the database location on startup, before Flyway/Hibernate open any connection. */
 class DatabaseLocationBootstrap(private val settings: AppSettingsFile) {
 
-    /** First run: no parameter file and no database at the default location. */
     fun needsFirstRunSetup(): Boolean = !settings.exists() && !Files.exists(settings.defaultDbPath)
 
     /** Existing installations without a parameter file keep using the default database. */
@@ -26,12 +25,6 @@ class DatabaseLocationBootstrap(private val settings: AppSettingsFile) {
         if (!settings.exists()) settings.writeDatabasePath(settings.defaultDbPath, null)
     }
 
-    /**
-     * Creates the target directory and applies a pending move/copy.
-     * @return the database file to open.
-     * @throws DatabaseNotFoundException when the file is missing and was not requested as a new database.
-     * @throws DatabaseLocationException when the location cannot be used.
-     */
     fun prepare(): Path {
         val target = settings.databasePath() ?: settings.defaultDbPath
         val pending = settings.pending()
@@ -61,7 +54,6 @@ class DatabaseLocationBootstrap(private val settings: AppSettingsFile) {
     }
 
     private fun relocate(pending: PendingRelocation, target: Path) {
-        // The main file goes first; SQLite side files follow when present.
         for (suffix in SQLITE_FILE_SUFFIXES) {
             val src = Path.of(pending.from.toString() + suffix)
             if (!Files.exists(src)) continue

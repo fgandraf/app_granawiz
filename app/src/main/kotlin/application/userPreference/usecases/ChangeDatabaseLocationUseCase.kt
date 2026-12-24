@@ -11,10 +11,8 @@ sealed interface ChangeDatabaseLocationResult {
     data class Failure(val error: DatabaseLocationError) : ChangeDatabaseLocationResult
 }
 
-/** Changes the database file used from the next startup on (Settings screen). */
 class ChangeDatabaseLocationUseCase(private val appSettings: IAppSettingsRepository) {
 
-    /** Normalized target path, or null when the input is blank. */
     fun normalize(raw: String): String? = raw.takeIf { it.isNotBlank() }?.let { DatabaseFileChecks.normalize(it).toString() }
 
     fun targetExists(raw: String): Boolean = normalize(raw)?.let { Files.exists(java.nio.file.Path.of(it)) } ?: false
@@ -27,7 +25,6 @@ class ChangeDatabaseLocationUseCase(private val appSettings: IAppSettingsReposit
 
         if (target == active) {
             if (configured == active) return ChangeDatabaseLocationResult.Failure(DatabaseLocationError.SAME_PATH)
-            // Going back to the database in use cancels the pending change.
             appSettings.scheduleDatabaseChange(target.toString(), DatabaseRelocation.NONE)
             return ChangeDatabaseLocationResult.Success(target.toString(), requiresRestart = false)
         }

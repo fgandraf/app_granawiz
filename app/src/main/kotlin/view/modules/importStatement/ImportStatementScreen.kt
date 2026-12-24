@@ -48,7 +48,6 @@ fun ImportStatementScreen(
             .background(MaterialTheme.colors.surface)
     ) {
 
-        //===== HEADER
         DefaultScreenHeader(
             addresses = buildList {
                 if (account != null) {
@@ -61,7 +60,6 @@ fun ImportStatementScreen(
             onBackClick = { onScreenChange(Screen.Transactions(account = account, showAddButton = true)) }
         )
 
-        //===== BODY
         val corner = 10.dp
         Column(
             modifier = Modifier.fillMaxSize(),

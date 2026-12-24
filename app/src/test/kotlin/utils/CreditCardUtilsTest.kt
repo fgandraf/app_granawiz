@@ -18,7 +18,6 @@ class CreditCardUtilsTest {
 
     private fun at(date: String) = LocalDateTime.parse("${date}T10:00:00")
 
-    /** Fills billingYearMonth the way the app stores it. */
     private fun tx(date: String, due: String? = null, scheduleId: Long? = null, stored: Boolean = true) = Transaction(
         party = Party(name = "P", type = PartyType.RECEIVER), account = card, category = Category(),
         subcategory = null, date = at(date), description = "", balance = -10.0, type = TransactionType.EXPENSE,

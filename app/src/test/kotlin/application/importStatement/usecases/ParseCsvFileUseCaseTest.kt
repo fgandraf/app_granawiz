@@ -17,8 +17,6 @@ class ParseCsvFileUseCaseTest {
             it.deleteOnExit()
         }
 
-    // ── DELIMITER DETECTION ───────────────────────────────────────────────────
-
     @Test
     fun `semicolon delimiter is auto-detected`() {
         val file = csv("Data;Tipo;Valor;Descricao\n01/01/2024;C;100,00;Salario")
@@ -34,8 +32,6 @@ class ParseCsvFileUseCaseTest {
         assertEquals(1, result.size)
         assertEquals(-75.50, result[0].balance, 0.001)
     }
-
-    // ── TRANSACTION TYPE ──────────────────────────────────────────────────────
 
     @Test
     fun `tipo starting with C maps to GAIN`() {
@@ -67,8 +63,6 @@ class ParseCsvFileUseCaseTest {
         assertEquals(TransactionType.EXPENSE, result[0].type)
     }
 
-    // ── TYPE INFERENCE FROM AMOUNT SIGN ───────────────────────────────────────
-
     @Test
     fun `positive amount without tipo is inferred as GAIN`() {
         val file = csv("Data;Valor;Descricao\n01/01/2024;300,00;Entrada sem tipo")
@@ -85,8 +79,6 @@ class ParseCsvFileUseCaseTest {
         assertEquals(-80.0, result[0].balance, 0.001)
     }
 
-    // ── BALANCE SIGN CORRECTION ───────────────────────────────────────────────
-
     @Test
     fun `EXPENSE with positive value has balance negated`() {
         val file = csv("Data;Tipo;Valor;Descricao\n01/01/2024;D;99,99;Conta")
@@ -101,8 +93,6 @@ class ParseCsvFileUseCaseTest {
         assertEquals(TransactionType.GAIN, result[0].type)
         assertEquals(50.0, result[0].balance, 0.001)
     }
-
-    // ── SKIPPING / ERROR HANDLING ─────────────────────────────────────────────
 
     @Test
     fun `file with only header returns empty list`() {
@@ -140,8 +130,6 @@ class ParseCsvFileUseCaseTest {
         assertTrue(result.isEmpty())
     }
 
-    // ── COLUMN MAPPING ────────────────────────────────────────────────────────
-
     @Test
     fun `accented header Descricao is normalised and matched`() {
         val file = csv("Data;Tipo;Valor;Descrição\n01/01/2024;C;50,00;Pix recebido")
@@ -170,8 +158,6 @@ class ParseCsvFileUseCaseTest {
         val result = useCase.execute(file, log)
         assertEquals("DOC-123", result[0].fitId)
     }
-
-    // ── MULTIPLE ROWS ─────────────────────────────────────────────────────────
 
     @Test
     fun `multiple valid rows are all parsed`() {

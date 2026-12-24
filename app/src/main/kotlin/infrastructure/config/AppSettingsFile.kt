@@ -9,15 +9,6 @@ import java.util.Properties
 
 data class PendingRelocation(val action: DatabaseRelocation, val from: Path)
 
-/**
- * Parameter file (`granawiz.properties`) kept outside the database:
- * ```
- * database.path=/home/user/.granawiz/database/granawiz.db
- * database.pending.action=MOVE|COPY   (only while a relocation is pending)
- * database.pending.from=/old/path.db  (only while a relocation is pending)
- * database.allowCreate=true           (only until a new database the user asked for is created)
- * ```
- */
 class AppSettingsFile(private val baseDir: Path) {
 
     val file: Path = baseDir.resolve(FILE_NAME)
@@ -38,7 +29,6 @@ class AppSettingsFile(private val baseDir: Path) {
         return PendingRelocation(action, Path.of(from))
     }
 
-    /** True when the configured database may be created because it is missing (the user asked for a new one). */
     fun allowCreate(): Boolean = load().getProperty(KEY_ALLOW_CREATE)?.trim().toBoolean()
 
     fun setAllowCreate(allow: Boolean) {

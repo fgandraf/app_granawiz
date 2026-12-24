@@ -29,7 +29,6 @@ import java.io.File
 private const val WINDOW_WIDTH = 560
 private const val WINDOW_HEIGHT = 470
 
-/** First-run form: choose where the database will be created before migrations run. */
 @Composable
 fun DatabaseLocationSetupWindow(
     onConfirmed: () -> Unit,

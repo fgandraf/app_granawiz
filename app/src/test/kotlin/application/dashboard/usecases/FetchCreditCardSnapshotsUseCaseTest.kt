@@ -1,3 +1,5 @@
+@file:Suppress("SameParameterValue")
+
 package application.dashboard.usecases
 
 import domain.contracts.IGroupRepository
@@ -43,7 +45,7 @@ class FetchCreditCardSnapshotsUseCaseTest {
     @Test
     fun `returns empty list when no credit cards exist`() {
         val g = Group(id = 1, name = "G", position = 1)
-        g.accounts.add(BankAccount()) // regular checking, not credit card
+        g.accounts.add(BankAccount())
         every { groupRepo.getAll() } returns listOf(g)
         every { txRepo.getByDateRange(any(), any(), any(), any()) } returns emptyList()
 

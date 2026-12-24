@@ -5,15 +5,10 @@ import domain.enums.DatabaseLocationError
 import domain.enums.DatabaseRelocation
 import java.nio.file.Files
 
-/** First run: stores the database location (default location, a directory for a new database, or an existing file). */
 class SetupDatabaseLocationUseCase(private val appSettings: IAppSettingsRepository) {
 
     fun defaultPath(): String = appSettings.defaultDatabasePath()
 
-    /**
-     * @param directory null to use the default location; otherwise the directory that will hold `granawiz.db`.
-     * @return null on success, or the validation error.
-     */
     fun execute(directory: String?): DatabaseLocationError? {
         if (directory == null) {
             appSettings.scheduleDatabaseChange(appSettings.defaultDatabasePath(), DatabaseRelocation.NONE)
@@ -30,10 +25,6 @@ class SetupDatabaseLocationUseCase(private val appSettings: IAppSettingsReposito
         return null
     }
 
-    /**
-     * Uses an existing database file, whatever its name (e.g. a renamed or backed-up `banco.db`).
-     * @return null on success, or the validation error.
-     */
     fun useExistingFile(path: String): DatabaseLocationError? {
         if (path.isBlank()) return DatabaseLocationError.EMPTY
         val file = DatabaseFileChecks.normalize(path)

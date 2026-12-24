@@ -133,7 +133,6 @@ class ExportTransactionsToCsvUseCaseTest {
         val tag2 = Tag(id = 2L, name = "monthly")
         val file = tempFile()
         useCase.execute(listOf(tx(-30.0, tags = mutableListOf(tag1, tag2))), file)
-        // field contains comma so it gets quoted in the CSV; check raw content
         val content = file.readText()
         assertTrue(content.contains("\"work, monthly\""))
     }

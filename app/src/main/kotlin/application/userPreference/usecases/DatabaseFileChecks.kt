@@ -7,7 +7,6 @@ internal object DatabaseFileChecks {
 
     private val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
 
-    /** Turns user input into an absolute, normalized path (expands a leading `~`). */
     fun normalize(raw: String): Path {
         val trimmed = raw.trim()
         val expanded = when {
@@ -18,7 +17,6 @@ internal object DatabaseFileChecks {
         return Path.of(expanded).toAbsolutePath().normalize()
     }
 
-    /** True when [dir] exists and is writable, or can be created under a writable ancestor. */
     fun isWritableDirectory(dir: Path): Boolean {
         var current: Path? = dir
         while (current != null && !Files.exists(current)) current = current.parent

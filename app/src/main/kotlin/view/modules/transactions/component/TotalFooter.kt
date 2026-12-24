@@ -21,7 +21,6 @@ import utils.roundToCents
 import viewModel.UserPreferences
 import view.shared.TextSmall
 
-/** With [previousBalance] (credit cards) shows the invoice breakdown, one line each; otherwise a single-line total. */
 @Composable
 fun TotalFooter(
     modifier: Modifier = Modifier,

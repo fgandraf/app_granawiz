@@ -35,7 +35,6 @@ class DatabaseSetupViewModel(
 
     fun onExistingFileInput(value: String) = _state.update { it.copy(existingFile = value, error = null, saveFailed = false) }
 
-    /** @return true when the location was saved and the startup can continue. */
     fun confirm(): Boolean {
         val current = _state.value
         return runCatching {

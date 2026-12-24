@@ -53,10 +53,6 @@ object FileChoosers {
         }
     }
 
-    /**
-     * Lets the user pick a file to open, limited to [extensions] (without dots).
-     * [filterDescription] labels the filter in the Swing chooser (defaults to the extension patterns).
-     */
     fun chooseOpenFile(title: String, extensions: List<String>, filterDescription: String? = null): File? {
         val lowered = extensions.map { it.lowercase() }
         if (isLinux) {
@@ -79,10 +75,6 @@ object FileChoosers {
         return if (dir != null && name != null) File(dir, name) else null
     }
 
-    /**
-     * Lets the user pick a file to save (the file may not exist yet). Adds [extension] when missing.
-     * [initial] may be a full path or just a suggested file name.
-     */
     fun chooseSaveFile(title: String, initial: File?, extension: String): File? {
         val initialDir = initial?.parentFile?.takeIf { it.isDirectory }
         val selected = if (isLinux) {
@@ -109,7 +101,6 @@ object FileChoosers {
         }
     }
 
-    /** Lets the user pick an existing folder. */
     fun chooseDirectory(title: String, initial: File?): File? {
         if (isMac) {
             // The native macOS dialog only selects folders with this property set.

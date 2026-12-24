@@ -220,8 +220,6 @@ private fun Body(
 
     val endOfMonth = today.withDayOfMonth(today.lengthOfMonth()).atTime(LocalTime.MAX)
 
-    // Group the pending occurrences by series (one card per schedule), then bucket each
-    // series by the due date of its next pending installment.
     val series = remember(filtered) {
         filtered.groupBy { it.schedule.id }
             .map { (_, occs) -> ScheduleSeries(occs.first().schedule, occs.sortedBy { it.dueDate }) }

@@ -7,7 +7,7 @@ class CurrencyUtilsTest {
 
     @Test
     fun `zero is never shown as negative`() {
-        val residue = 0.3 - 0.1 - 0.2 // -2.7e-17
+        val residue = 0.3 - 0.1 - 0.2
         for (zero in listOf(0.0, -0.0, residue, -0.004)) {
             assertEquals("0,00", formatNumber(zero))
             assertEquals("R$ 0,00", formatCurrency(zero, "R$"))

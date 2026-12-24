@@ -34,7 +34,6 @@ fun Main(
 
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
 
-        //=== STATIC MENU ITEMS
         Spacer(modifier = Modifier.height(25.dp))
         StaticMenuItem(
             icon = PhosphorIcons.Light.SquaresFour,
@@ -95,7 +94,6 @@ fun Main(
 
 
         val groups by viewModel.groups.collectAsState()
-        //=== DYNAMIC MENU ITEMS
         if (groups.isEmpty())
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

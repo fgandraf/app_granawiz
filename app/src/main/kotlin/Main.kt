@@ -53,7 +53,6 @@ private sealed interface BootState {
     data class DatabaseMissing(val path: String) : BootState
 }
 
-/** SQLite failures that mean the configured file/folder cannot be used (not a database, cannot open, no permission). */
 private fun isDatabaseLocationFailure(error: Throwable): Boolean =
     generateSequence(error) { it.cause }.any { cause ->
         cause is DatabaseLocationException ||
@@ -231,7 +230,6 @@ fun main() {
                         ) {
                             Sidebar(viewModel = sidebarViewModel, currentScreen = currentScreen, showSettings = showSettings, onSettingsChange = { showSettings = it }, onExitRequest = ::exitApplication) { screen -> currentScreen = screen }
                             MainContent(currentScreen, onScreenChange = { currentScreen = it }, onSidebarReload = sidebarViewModel::reload)
-                            //Row(modifier = Modifier.fillMaxHeight().width(5.dp)) {  }
                         }
                     }
 

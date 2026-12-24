@@ -90,7 +90,6 @@ class FetchNetWorthDeltaUseCaseTest {
 
         val result = useCase.execute(today)
 
-        // startOfMonthTotal = 1200 - 200 = 1000; percent = 200/1000 * 100 = 20%
         assertEquals(20.0, result.deltaPercent, 0.01)
     }
 
@@ -105,7 +104,6 @@ class FetchNetWorthDeltaUseCaseTest {
 
         val result = useCase.execute(today)
 
-        // startOfMonthTotal = 100 - 100 = 0
         assertEquals(0.0, result.deltaPercent, 0.01)
     }
 }

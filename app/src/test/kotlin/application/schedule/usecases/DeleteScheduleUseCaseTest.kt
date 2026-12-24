@@ -14,7 +14,6 @@ class DeleteScheduleUseCaseTest {
 
     private val jan1 = LocalDateTime.of(2024, 1, 1, 0, 0)
     private val feb1 = LocalDateTime.of(2024, 2, 1, 0, 0)
-    private val mar1 = LocalDateTime.of(2024, 3, 1, 0, 0)
 
     @Test
     fun `execute deletes the schedule directly`() {
@@ -22,8 +21,6 @@ class DeleteScheduleUseCaseTest {
         useCase.execute(sched)
         verify { repo.delete(sched) }
     }
-
-    // ── deleteThisAndFuture ───────────────────────────────────────────────────
 
     @Test
     fun `deleteThisAndFuture at index 0 deletes the schedule`() {
@@ -42,8 +39,6 @@ class DeleteScheduleUseCaseTest {
         verify(exactly = 0) { repo.delete(any()) }
     }
 
-    // ── deleteThisOccurrence – ONCE ───────────────────────────────────────────
-
     @Test
     fun `deleteThisOccurrence for ONCE frequency deletes schedule`() {
         val sched = Schedule().copy(frequency = ScheduleFrequency.ONCE, startDate = jan1)
@@ -51,8 +46,6 @@ class DeleteScheduleUseCaseTest {
         useCase.deleteThisOccurrence(occ)
         verify { repo.delete(sched) }
     }
-
-    // ── deleteThisOccurrence – index 0 ───────────────────────────────────────
 
     @Test
     fun `deleteThisOccurrence at index 0 updates schedule start to next occurrence`() {
@@ -70,8 +63,6 @@ class DeleteScheduleUseCaseTest {
         useCase.deleteThisOccurrence(occ)
         verify { repo.delete(sched) }
     }
-
-    // ── deleteThisOccurrence – index > 0 ─────────────────────────────────────
 
     @Test
     fun `deleteThisOccurrence at mid index splits into two schedules`() {

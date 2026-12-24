@@ -32,8 +32,6 @@ class GenerateOccurrencesUseCaseTest {
         installments = installments,
     )
 
-    // ── ONCE ─────────────────────────────────────────────────────────────────
-
     @Test
     fun `ONCE within window returns exactly one occurrence`() {
         val result = useCase.execute(schedule(ScheduleFrequency.ONCE), jan1, dec31)
@@ -48,8 +46,6 @@ class GenerateOccurrencesUseCaseTest {
         val result = useCase.execute(schedule(ScheduleFrequency.ONCE, startDate = past), jan1, dec31)
         assertTrue(result.isEmpty())
     }
-
-    // ── DAILY ────────────────────────────────────────────────────────────────
 
     @Test
     fun `DAILY interval 1 generates one occurrence per day`() {
@@ -66,27 +62,21 @@ class GenerateOccurrencesUseCaseTest {
         val windowEnd = LocalDateTime.of(2024, 1, 10, 23, 59)
         val result = useCase.execute(schedule(ScheduleFrequency.DAILY, interval = 3), jan1, windowEnd)
 
-        // Jan 1, Jan 4, Jan 7, Jan 10
         assertEquals(4, result.size)
         assertEquals(LocalDateTime.of(2024, 1, 4, 0, 0), result[1].dueDate)
         assertEquals(LocalDateTime.of(2024, 1, 7, 0, 0), result[2].dueDate)
         assertEquals(LocalDateTime.of(2024, 1, 10, 0, 0), result[3].dueDate)
     }
 
-    // ── WEEKLY ───────────────────────────────────────────────────────────────
-
     @Test
     fun `WEEKLY interval 2 generates every two weeks`() {
         val windowEnd = LocalDateTime.of(2024, 2, 5, 23, 59)
         val result = useCase.execute(schedule(ScheduleFrequency.WEEKLY, interval = 2), jan1, windowEnd)
 
-        // Jan 1, Jan 15, Jan 29
         assertEquals(3, result.size)
         assertEquals(LocalDateTime.of(2024, 1, 15, 0, 0), result[1].dueDate)
         assertEquals(LocalDateTime.of(2024, 1, 29, 0, 0), result[2].dueDate)
     }
-
-    // ── MONTHLY ──────────────────────────────────────────────────────────────
 
     @Test
     fun `MONTHLY clamps day 31 to last day of short months`() {
@@ -115,8 +105,6 @@ class GenerateOccurrencesUseCaseTest {
         assertEquals(LocalDateTime.of(2024, 3, 15, 0, 0), result[2].dueDate)
     }
 
-    // ── YEARLY ───────────────────────────────────────────────────────────────
-
     @Test
     fun `YEARLY interval 1 generates one occurrence per year`() {
         val windowEnd = LocalDateTime.of(2026, 12, 31, 23, 59)
@@ -127,8 +115,6 @@ class GenerateOccurrencesUseCaseTest {
         assertEquals(LocalDateTime.of(2025, 1, 1, 0, 0), result[1].dueDate)
         assertEquals(LocalDateTime.of(2026, 1, 1, 0, 0), result[2].dueDate)
     }
-
-    // ── INSTALLMENTS ─────────────────────────────────────────────────────────
 
     @Test
     fun `installments cap limits occurrences regardless of window size`() {
@@ -150,8 +136,6 @@ class GenerateOccurrencesUseCaseTest {
         assertEquals(2, result[2].index)
     }
 
-    // ── END DATE ─────────────────────────────────────────────────────────────
-
     @Test
     fun `endDate truncates occurrences before window end`() {
         val endDate = LocalDateTime.of(2024, 1, 3, 0, 0)
@@ -160,12 +144,9 @@ class GenerateOccurrencesUseCaseTest {
             schedule(ScheduleFrequency.DAILY, endDate = endDate),
             jan1, windowEnd
         )
-        // Jan 1, Jan 2, Jan 3 only
         assertEquals(3, result.size)
         assertEquals(endDate, result[2].dueDate)
     }
-
-    // ── PAID FILTERING ───────────────────────────────────────────────────────
 
     @Test
     fun `paid transactions are excluded from results`() {
@@ -180,7 +161,6 @@ class GenerateOccurrencesUseCaseTest {
 
         val result = useCase.execute(s, jan1, windowEnd, listOf(paidTx))
 
-        // Jan 1, [Jan 2 paid], Jan 3 → 2 occurrences
         assertEquals(2, result.size)
         assertTrue(result.none { it.dueDate == jan2 })
     }
@@ -198,8 +178,8 @@ class GenerateOccurrencesUseCaseTest {
 
         val result = useCase.execute(s, jan1, windowEnd, listOf(paidTx))
 
-        assertEquals(0, result[0].index)  // Jan 1
-        assertEquals(2, result[1].index)  // Jan 3 (index 1 = Jan 2 was paid)
+        assertEquals(0, result[0].index)
+        assertEquals(2, result[1].index)
     }
 
     @Test
@@ -209,12 +189,12 @@ class GenerateOccurrencesUseCaseTest {
         val s = schedule(ScheduleFrequency.DAILY)
 
         val paidTxOtherSchedule = mockk<Transaction> {
-            every { scheduleId } returns 999L  // different schedule
+            every { scheduleId } returns 999L
             every { originalDueDate } returns jan2
         }
 
         val result = useCase.execute(s, jan1, windowEnd, listOf(paidTxOtherSchedule))
 
-        assertEquals(3, result.size)  // Jan 1, Jan 2, Jan 3 all present
+        assertEquals(3, result.size)
     }
 }
