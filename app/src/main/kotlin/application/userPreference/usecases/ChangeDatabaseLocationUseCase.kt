@@ -15,9 +15,7 @@ class ChangeDatabaseLocationUseCase(private val appSettings: IAppSettingsReposit
 
     fun normalize(raw: String): String? = raw.takeIf { it.isNotBlank() }?.let { DatabaseFileChecks.normalize(it).toString() }
 
-    fun targetExists(raw: String): Boolean = normalize(raw)?.let { Files.exists(java.nio.file.Path.of(it)) } ?: false
-
-    fun execute(raw: String, relocation: DatabaseRelocation): ChangeDatabaseLocationResult {
+    fun execute(raw: String): ChangeDatabaseLocationResult {
         validate(raw)?.let { return ChangeDatabaseLocationResult.Failure(it) }
         val target = DatabaseFileChecks.normalize(raw)
         val active = DatabaseFileChecks.normalize(appSettings.activeDatabasePath())
@@ -29,9 +27,7 @@ class ChangeDatabaseLocationUseCase(private val appSettings: IAppSettingsReposit
             return ChangeDatabaseLocationResult.Success(target.toString(), requiresRestart = false)
         }
 
-        // An existing file is simply used; nothing is moved or copied over it.
-        val effective = if (Files.exists(target)) DatabaseRelocation.NONE else relocation
-        appSettings.scheduleDatabaseChange(target.toString(), effective)
+        appSettings.scheduleDatabaseChange(target.toString(), DatabaseRelocation.NONE)
         return ChangeDatabaseLocationResult.Success(target.toString(), requiresRestart = true)
     }
 
@@ -39,10 +35,10 @@ class ChangeDatabaseLocationUseCase(private val appSettings: IAppSettingsReposit
         if (raw.isBlank()) return DatabaseLocationError.EMPTY
         val target = DatabaseFileChecks.normalize(raw)
         if (!target.fileName.toString().lowercase().endsWith(".db")) return DatabaseLocationError.INVALID_EXTENSION
-        if (Files.isDirectory(target)) return DatabaseLocationError.INVALID_EXTENSION
+        if (!Files.isRegularFile(target)) return DatabaseLocationError.FILE_NOT_FOUND
+        if (!DatabaseFileChecks.isSqliteFile(target)) return DatabaseLocationError.NOT_SQLITE_FILE
         val parent = target.parent ?: return DatabaseLocationError.NOT_WRITABLE
-        if (!DatabaseFileChecks.isWritableDirectory(parent)) return DatabaseLocationError.NOT_WRITABLE
-        if (Files.exists(target) && !DatabaseFileChecks.isSqliteFile(target)) return DatabaseLocationError.NOT_SQLITE_FILE
+        if (!Files.isWritable(target) || !DatabaseFileChecks.isWritableDirectory(parent)) return DatabaseLocationError.NOT_WRITABLE
         return null
     }
 }

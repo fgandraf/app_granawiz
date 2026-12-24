@@ -6,7 +6,6 @@ import domain.contracts.IAppSettingsRepository
 import domain.contracts.IUserPreferenceRepository
 import domain.entity.UserPreference
 import domain.enums.DatabaseLocationError
-import domain.enums.DatabaseRelocation
 
 class UserPreferenceHandler(
     private val dao: IUserPreferenceRepository,
@@ -65,8 +64,6 @@ class UserPreferenceHandler(
 
     fun validateDatabaseLocation(raw: String): DatabaseLocationError? = changeDatabaseLocationUseCase.validate(raw)
 
-    fun databaseTargetExists(raw: String): Boolean = changeDatabaseLocationUseCase.targetExists(raw)
-
-    fun changeDatabaseLocation(raw: String, relocation: DatabaseRelocation): ChangeDatabaseLocationResult =
-        changeDatabaseLocationUseCase.execute(raw, relocation)
+    fun changeDatabaseLocation(raw: String): ChangeDatabaseLocationResult =
+        changeDatabaseLocationUseCase.execute(raw)
 }

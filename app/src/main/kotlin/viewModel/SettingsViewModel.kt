@@ -3,7 +3,6 @@ package viewModel
 import application.userPreference.UserPreferenceHandler
 import application.userPreference.usecases.ChangeDatabaseLocationResult
 import domain.enums.DatabaseLocationError
-import domain.enums.DatabaseRelocation
 import infrastructure.di.ApplicationContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +16,6 @@ data class DatabaseLocationState(
     val pendingPath: String? = null,
     val error: DatabaseLocationError? = null,
     val saveFailed: Boolean = false,
-    val askRelocation: Boolean = false,
     val showRestartDialog: Boolean = false,
 ) {
     val canApply: Boolean get() = input.isNotBlank() && input.trim() != (pendingPath ?: activePath)
@@ -69,30 +67,15 @@ class SettingsViewModel(private val handler: UserPreferenceHandler = Application
             _dbState.update { it.copy(error = error) }
             return
         }
-        val normalized = handler.normalizeDatabasePath(input)
-        val active = handler.normalizeDatabasePath(_dbState.value.activePath)
-        if (normalized != active && !handler.databaseTargetExists(input)) {
-            _dbState.update { it.copy(askRelocation = true) }
-        } else {
-            applyDatabasePath(DatabaseRelocation.NONE)
-        }
-    }
-
-    fun onRelocationChosen(relocation: DatabaseRelocation) {
-        _dbState.update { it.copy(askRelocation = false) }
-        applyDatabasePath(relocation)
-    }
-
-    fun onRelocationCancelled() {
-        _dbState.update { it.copy(askRelocation = false) }
+        applyDatabasePath()
     }
 
     fun dismissRestartDialog() {
         _dbState.update { it.copy(showRestartDialog = false) }
     }
 
-    private fun applyDatabasePath(relocation: DatabaseRelocation) {
-        runCatching { handler.changeDatabaseLocation(_dbState.value.input, relocation) }
+    private fun applyDatabasePath() {
+        runCatching { handler.changeDatabaseLocation(_dbState.value.input) }
             .onSuccess { result ->
                 when (result) {
                     is ChangeDatabaseLocationResult.Failure ->

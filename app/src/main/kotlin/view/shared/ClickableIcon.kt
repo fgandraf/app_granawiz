@@ -27,6 +27,7 @@ fun ClickableIcon(
     boxSize: Dp = 30.dp,
     iconSize: Dp = 15.dp,
     enabled: Boolean? = true,
+    disabledColor: Color = MaterialTheme.colors.primaryVariant,
     onClick: () -> Unit,
 ) {
 
@@ -43,7 +44,7 @@ fun ClickableIcon(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (enabled) color else MaterialTheme.colors.primaryVariant,
+            tint = if (enabled) color else disabledColor,
             modifier = modifier.size(iconSize).align(Alignment.Center)
         )
     }

@@ -15,6 +15,8 @@ class ChangeDatabaseLocationUseCaseTest {
 
     private fun setup(): Pair<FakeAppSettingsRepository, ChangeDatabaseLocationUseCase> {
         val active = tmp.resolve("current/granawiz.db").toString()
+        Files.createDirectories(tmp.resolve("current"))
+        Files.write(tmp.resolve("current/granawiz.db"), SQLITE_HEADER_BYTES)
         val repo = FakeAppSettingsRepository(active = active)
         return repo to ChangeDatabaseLocationUseCase(repo)
     }
@@ -25,21 +27,21 @@ class ChangeDatabaseLocationUseCaseTest {
     @Test
     fun `blank input is rejected`() {
         val (repo, useCase) = setup()
-        assertEquals(DatabaseLocationError.EMPTY, failure(useCase.execute("  ", DatabaseRelocation.COPY)))
+        assertEquals(DatabaseLocationError.EMPTY, failure(useCase.execute("  ")))
         assertTrue(repo.scheduled.isEmpty())
     }
 
     @Test
     fun `file without db extension is rejected`() {
         val (_, useCase) = setup()
-        val result = useCase.execute(tmp.resolve("data.sqlite").toString(), DatabaseRelocation.COPY)
+        val result = useCase.execute(tmp.resolve("data.sqlite").toString())
         assertEquals(DatabaseLocationError.INVALID_EXTENSION, failure(result))
     }
 
     @Test
     fun `same path as active database is rejected`() {
         val (repo, useCase) = setup()
-        assertEquals(DatabaseLocationError.SAME_PATH, failure(useCase.execute(repo.active, DatabaseRelocation.COPY)))
+        assertEquals(DatabaseLocationError.SAME_PATH, failure(useCase.execute(repo.active)))
     }
 
     @Test
@@ -47,7 +49,7 @@ class ChangeDatabaseLocationUseCaseTest {
         val (repo, useCase) = setup()
         repo.configured = tmp.resolve("other/x.db").toString()
 
-        val result = useCase.execute(repo.active, DatabaseRelocation.COPY) as ChangeDatabaseLocationResult.Success
+        val result = useCase.execute(repo.active) as ChangeDatabaseLocationResult.Success
 
         assertFalse(result.requiresRestart)
         assertEquals(repo.active to DatabaseRelocation.NONE, repo.scheduled.single())
@@ -57,11 +59,11 @@ class ChangeDatabaseLocationUseCaseTest {
     fun `read-only folder is rejected`() {
         val (_, useCase) = setup()
         val readOnly = Files.createDirectories(tmp.resolve("ro"))
+        val target = Files.write(readOnly.resolve("a.db"), SQLITE_HEADER_BYTES)
         readOnly.toFile().setWritable(false)
         try {
             if (Files.isWritable(readOnly)) return // running as root: permission cannot be enforced
-            val result = useCase.execute(readOnly.resolve("a.db").toString(), DatabaseRelocation.COPY)
-            assertEquals(DatabaseLocationError.NOT_WRITABLE, failure(result))
+            assertEquals(DatabaseLocationError.NOT_WRITABLE, failure(useCase.execute(target.toString())))
         } finally {
             readOnly.toFile().setWritable(true)
         }
@@ -72,7 +74,7 @@ class ChangeDatabaseLocationUseCaseTest {
         val (_, useCase) = setup()
         val target = tmp.resolve("notes.db")
         Files.writeString(target, "hello")
-        assertEquals(DatabaseLocationError.NOT_SQLITE_FILE, failure(useCase.execute(target.toString(), DatabaseRelocation.MOVE)))
+        assertEquals(DatabaseLocationError.NOT_SQLITE_FILE, failure(useCase.execute(target.toString())))
     }
 
     @Test
@@ -81,32 +83,19 @@ class ChangeDatabaseLocationUseCaseTest {
         val target = tmp.resolve("existing.db")
         Files.write(target, SQLITE_HEADER_BYTES)
 
-        val result = useCase.execute(target.toString(), DatabaseRelocation.MOVE) as ChangeDatabaseLocationResult.Success
+        val result = useCase.execute(target.toString()) as ChangeDatabaseLocationResult.Success
 
         assertTrue(result.requiresRestart)
         assertEquals(target.toString() to DatabaseRelocation.NONE, repo.scheduled.single())
     }
 
     @Test
-    fun `new target keeps the chosen relocation`() {
-        for (relocation in DatabaseRelocation.entries) {
-            val (repo, useCase) = setup()
-            val target = tmp.resolve("new/sub/granawiz.db")
+    fun `missing file is rejected`() {
+        val (repo, useCase) = setup()
+        val target = tmp.resolve("new/sub/granawiz.db")
 
-            val result = useCase.execute(target.toString(), relocation) as ChangeDatabaseLocationResult.Success
-
-            assertTrue(result.requiresRestart)
-            assertEquals(target.toString() to relocation, repo.scheduled.single())
-            assertFalse(Files.exists(target.parent), "validation must not create folders")
-        }
-    }
-
-    @Test
-    fun `targetExists reflects the file system`() {
-        val (_, useCase) = setup()
-        val target = tmp.resolve("e.db")
-        assertFalse(useCase.targetExists(target.toString()))
-        Files.createFile(target)
-        assertTrue(useCase.targetExists(target.toString()))
+        assertEquals(DatabaseLocationError.FILE_NOT_FOUND, failure(useCase.execute(target.toString())))
+        assertTrue(repo.scheduled.isEmpty())
+        assertFalse(Files.exists(target.parent), "validation must not create folders")
     }
 }

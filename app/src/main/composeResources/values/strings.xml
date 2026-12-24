@@ -344,11 +344,6 @@
     <string name="settings_db_apply">Apply</string>
     <string name="settings_db_dialog_title">Choose the database file</string>
     <string name="settings_db_pending">Will be used after restarting: %1$s</string>
-    <string name="settings_db_relocation_title">New database location</string>
-    <string name="settings_db_relocation_message">There is no database at the new location yet. What should be done with the current database?</string>
-    <string name="settings_db_relocation_move">Move current database</string>
-    <string name="settings_db_relocation_copy">Copy current database</string>
-    <string name="settings_db_relocation_empty">Start with an empty database</string>
     <string name="settings_db_restart_title">Restart required</string>
     <string name="settings_db_restart_message">The new database location will be used after GranaWiz is restarted.</string>
     <string name="settings_db_restart_close_now">Close now</string>

@@ -25,6 +25,7 @@ fun DefaultTextField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     boxSize: Dp = 35.dp,
+    contentPadding: PaddingValues = PaddingValues(10.dp),
     textAlign: TextAlign = TextAlign.Start,
     textColor: Color? = null,
     fontStyle: FontStyle = FontStyle.Normal,
@@ -58,7 +59,7 @@ fun DefaultTextField(
         Box(
             contentAlignment = Alignment.Center,
             modifier = boxModifier
-                .padding(10.dp)
+                .padding(contentPadding)
         ) {
             BasicTextField(
                 enabled = enabled,
@@ -85,7 +86,10 @@ fun DefaultTextField(
                 value = value,
                 onValueChange = onValueChange,
                 decorationBox = { innerTextField ->
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = if (boxSize <= 35.dp) Alignment.CenterStart else Alignment.TopStart,
+                    ) {
                         if (value.isEmpty())
                             TextSmall(
                                 text = placeholder,
@@ -93,8 +97,8 @@ fun DefaultTextField(
                                 color = primaryColor.copy(alpha = 0.75f),
                                 modifier = Modifier.fillMaxWidth()
                             )
+                        innerTextField()
                     }
-                    innerTextField()
                 }
             )
         }

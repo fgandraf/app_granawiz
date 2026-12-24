@@ -12,8 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.adamglin.PhosphorIcons
+import com.adamglin.phosphoricons.Light
+import com.adamglin.phosphoricons.light.Check
+import com.adamglin.phosphoricons.light.Download
 import com.felipegandra.generated.resources.*
-import domain.enums.DatabaseRelocation
 import org.jetbrains.compose.resources.stringResource
 import view.shared.*
 import view.theme.RedWarning
@@ -25,45 +28,52 @@ fun DatabaseLocationSection(viewModel: SettingsViewModel, onExitRequest: () -> U
     val state by viewModel.dbState.collectAsState()
     val dialogTitle = stringResource(Res.string.settings_db_dialog_title)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 10.dp)) {
-        TextH4(text = "${stringResource(Res.string.settings_db_location)}:")
-
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DefaultTextField(
-                modifier = Modifier.weight(1f),
-                value = state.input,
-                onValueChange = viewModel::onDatabasePathInput,
-            )
-            DefaultButton(
-                color = MaterialTheme.colors.secondaryVariant,
-                text = stringResource(Res.string.settings_db_browse),
-                onClick = {
-                    chooseDatabaseFile(dialogTitle, state.input)?.let(viewModel::onDatabaseFileSelected)
-                },
-            )
-            DefaultButton(
-                confirmed = state.canApply,
-                textColor = Color.White,
-                text = stringResource(Res.string.settings_db_apply),
-                onClick = viewModel::onApplyDatabasePath,
-            )
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        // Same label/content proportion as SettingsItem, so this row lines up with the ones above.
+        Box(Modifier.weight(0.5f).height(30.dp), contentAlignment = Alignment.CenterStart) {
+            TextH4(text = "${stringResource(Res.string.settings_db_location)}:")
         }
 
-        when {
-            state.error != null -> TextSmall(text = databaseLocationErrorMessage(state.error!!), color = RedWarning)
-            state.saveFailed -> TextSmall(text = stringResource(Res.string.db_location_error_save_failed), color = RedWarning)
-            state.pendingPath != null -> TextSmall(
-                text = stringResource(Res.string.settings_db_pending, state.pendingPath!!),
-                italic = true,
-            )
-        }
-    }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DefaultTextField(
+                    modifier = Modifier.weight(1f),
+                    boxSize = 30.dp,
+                    contentPadding = PaddingValues(horizontal = 10.dp),
+                    value = state.input,
+                    onValueChange = viewModel::onDatabasePathInput,
+                )
+                TooltipBox(label = stringResource(Res.string.settings_db_browse)) {
+                    ClickableIcon(
+                        icon = PhosphorIcons.Light.Download,
+                        iconSize = 20.dp,
+                        boxSize = 28.dp,
+                        onClick = {
+                            chooseDatabaseFile(dialogTitle, state.input)?.let(viewModel::onDatabaseFileSelected)
+                        },
+                    )
+                }
+                TooltipBox(label = stringResource(Res.string.settings_db_apply)) {
+                    ClickableIcon(
+                        icon = PhosphorIcons.Light.Check,
+                        iconSize = 20.dp,
+                        boxSize = 28.dp,
+                        enabled = state.canApply,
+                        disabledColor = Color.Gray.copy(alpha = 0.4f),
+                        onClick = viewModel::onApplyDatabasePath,
+                    )
+                }
+            }
 
-    if (state.askRelocation) {
-        RelocationDialog(
-            onChoose = viewModel::onRelocationChosen,
-            onCancel = viewModel::onRelocationCancelled,
-        )
+            when {
+                state.error != null -> TextSmall(text = databaseLocationErrorMessage(state.error!!), color = RedWarning)
+                state.saveFailed -> TextSmall(text = stringResource(Res.string.db_location_error_save_failed), color = RedWarning)
+                state.pendingPath != null -> TextSmall(
+                    text = stringResource(Res.string.settings_db_pending, state.pendingPath!!),
+                    italic = true,
+                )
+            }
+        }
     }
 
     if (state.showRestartDialog) {
@@ -75,53 +85,8 @@ fun DatabaseLocationSection(viewModel: SettingsViewModel, onExitRequest: () -> U
 }
 
 private fun chooseDatabaseFile(title: String, current: String): String? {
-    val initial = File(current.trim()).takeIf { current.isNotBlank() } ?: File("granawiz.db")
-    return FileChoosers.chooseSaveFile(title, initial, "db")?.absolutePath
-}
-
-@Composable
-private fun RelocationDialog(onChoose: (DatabaseRelocation) -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        modifier = Modifier.width(420.dp),
-        shape = RoundedCornerShape(8.dp),
-        backgroundColor = MaterialTheme.colors.surface,
-        onDismissRequest = onCancel,
-        title = { TextMedium(text = stringResource(Res.string.settings_db_relocation_title)) },
-        text = {
-            TextNormal(text = stringResource(Res.string.settings_db_relocation_message), lineHeight = 16.sp)
-        },
-        buttons = {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                DefaultButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    textColor = Color.White,
-                    text = stringResource(Res.string.settings_db_relocation_move),
-                    onClick = { onChoose(DatabaseRelocation.MOVE) },
-                )
-                DefaultButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    textColor = Color.White,
-                    text = stringResource(Res.string.settings_db_relocation_copy),
-                    onClick = { onChoose(DatabaseRelocation.COPY) },
-                )
-                DefaultButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colors.secondaryVariant,
-                    text = stringResource(Res.string.settings_db_relocation_empty),
-                    onClick = { onChoose(DatabaseRelocation.NONE) },
-                )
-                DefaultButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colors.surface,
-                    text = stringResource(Res.string.cancel),
-                    onClick = onCancel,
-                )
-            }
-        },
-    )
+    val initialDir = File(current.trim()).takeIf { current.isNotBlank() }?.parentFile
+    return FileChoosers.chooseOpenFile(title, listOf("db"), initialDirectory = initialDir)?.absolutePath
 }
 
 @Composable

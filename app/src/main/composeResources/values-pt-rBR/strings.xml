@@ -344,11 +344,6 @@
     <string name="settings_db_apply">Aplicar</string>
     <string name="settings_db_dialog_title">Escolha o arquivo do banco de dados</string>
     <string name="settings_db_pending">Será usado após reiniciar: %1$s</string>
-    <string name="settings_db_relocation_title">Novo local do banco de dados</string>
-    <string name="settings_db_relocation_message">Ainda não existe banco de dados no novo local. O que fazer com o banco atual?</string>
-    <string name="settings_db_relocation_move">Mover banco atual</string>
-    <string name="settings_db_relocation_copy">Copiar banco atual</string>
-    <string name="settings_db_relocation_empty">Começar com banco vazio</string>
     <string name="settings_db_restart_title">Reinício necessário</string>
     <string name="settings_db_restart_message">O novo local do banco de dados será usado após reiniciar o GranaWiz.</string>
     <string name="settings_db_restart_close_now">Fechar agora</string>

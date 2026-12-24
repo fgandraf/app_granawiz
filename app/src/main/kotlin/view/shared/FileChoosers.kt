@@ -53,12 +53,19 @@ object FileChoosers {
         }
     }
 
-    fun chooseOpenFile(title: String, extensions: List<String>, filterDescription: String? = null): File? {
+    fun chooseOpenFile(
+        title: String,
+        extensions: List<String>,
+        filterDescription: String? = null,
+        initialDirectory: File? = null,
+    ): File? {
         val lowered = extensions.map { it.lowercase() }
+        val initialDir = initialDirectory?.takeIf { it.isDirectory }
         if (isLinux) {
             val chooser = JFileChooser().apply {
                 dialogTitle = title
                 isAcceptAllFileFilterUsed = false
+                initialDir?.let { currentDirectory = it }
                 fileFilter = FileNameExtensionFilter(
                     filterDescription ?: lowered.joinToString(", ") { "*.$it" },
                     *lowered.toTypedArray()
@@ -67,6 +74,7 @@ object FileChoosers {
             return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
         }
         val dialog = FileDialog(null as Frame?, title, FileDialog.LOAD)
+        initialDir?.let { dialog.directory = it.absolutePath }
         dialog.filenameFilter = FilenameFilter { _, name -> lowered.any { name.lowercase().endsWith(".$it") } }
         dialog.isVisible = true
         val dir = dialog.directory
