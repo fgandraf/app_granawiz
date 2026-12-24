@@ -20,7 +20,7 @@ fun SummaryCard(
     modifier: Modifier = Modifier,
     title: String,
     icon: ImageVector? = null,
-    height: Dp = 130.dp,
+    height: Dp? = 130.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -28,7 +28,7 @@ fun SummaryCard(
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colors.background.copy(0.6f))
             .border(0.5.dp, MaterialTheme.colors.onSurface, RoundedCornerShape(8.dp))
-            .height(height)
+            .then(if (height != null) Modifier.height(height) else Modifier)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
