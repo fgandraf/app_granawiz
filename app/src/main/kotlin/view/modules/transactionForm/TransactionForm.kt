@@ -428,6 +428,9 @@ private fun SidePanel(
                         onCategoryClick = { cat, sub ->
                             viewModel.setCategory(cat)
                             viewModel.subCategory = sub
+                        },
+                        onSubcategoryDeleted = { deleted ->
+                            if (viewModel.subCategory?.id == deleted.id) viewModel.subCategory = null
                         }
                     )
 

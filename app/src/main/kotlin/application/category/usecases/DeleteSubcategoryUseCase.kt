@@ -2,18 +2,23 @@ package application.category.usecases
 
 import domain.entity.Subcategory
 import infrastructure.config.transactional
+import org.hibernate.Session
 
 class DeleteSubcategoryUseCase {
-    fun execute(subcategory: Subcategory) {
-        transactional { session ->
+
+    fun execute(subcategory: Subcategory) = transactional { session -> execute(session, subcategory) }
+
+    internal fun execute(session: Session, subcategory: Subcategory) {
+        val managed = session.find(Subcategory::class.java, subcategory.id)
+
+        listOf("Transaction", "Schedule").forEach { entity ->
             session.createMutationQuery(
-                "UPDATE Transaction t SET t.subcategory = null WHERE t.subcategory = :sc"
-            ).setParameter("sc", session.getReference(Subcategory::class.java, subcategory.id))
-             .executeUpdate()
-            session.createMutationQuery(
-                "DELETE FROM Subcategory s WHERE s.id = :id"
-            ).setParameter("id", subcategory.id)
-             .executeUpdate()
+                "UPDATE $entity e SET e.category = :category, e.subcategory = null WHERE e.subcategory = :subcategory"
+            ).setParameter("category", managed.category)
+                .setParameter("subcategory", managed)
+                .executeUpdate()
         }
+
+        session.remove(managed)
     }
 }

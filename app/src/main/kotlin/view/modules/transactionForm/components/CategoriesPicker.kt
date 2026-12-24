@@ -39,6 +39,7 @@ fun CategoriesPicker(
     subcategory: Subcategory?,
     type: CategoryType? = null,
     onCategoryClick: (Category, Subcategory?) -> Unit,
+    onSubcategoryDeleted: (Subcategory) -> Unit,
 ) {
 
     viewModel.selectCategory(category)
@@ -94,9 +95,11 @@ fun CategoriesPicker(
                 LazyColumn(state = listState) {
                     items(subCategories, key = { it.id }) { item ->
                         AddSubcategoryItem(
-                            viewModel,
-                            item
-                        ) { onCategoryClick(viewModel.selectedCategory.value, it) }
+                            viewModel = viewModel,
+                            item = item,
+                            onDeleted = onSubcategoryDeleted,
+                            onClick = { onCategoryClick(viewModel.selectedCategory.value, it) }
+                        )
                     }
                     item { AddSubcategoryButton(viewModel) }
                 }
@@ -172,6 +175,7 @@ fun AddSubcategoryItem(
     viewModel: CategoryViewModel,
     item: Subcategory,
     onClick: (Subcategory) -> Unit,
+    onDeleted: (Subcategory) -> Unit,
 ) {
     val deleteDialogIsVisible = remember { mutableStateOf(false) }
     ListItem(
@@ -191,7 +195,7 @@ fun AddSubcategoryItem(
                 icon = PhosphorIcons.Light.Shapes,
                 objectName = item.name,
                 alertText = stringResource(Res.string.delete_subcategory_confirm, item.name),
-                onClickButton = { viewModel.deleteSubcategory(item) },
+                onClickButton = { if (viewModel.deleteSubcategory(item)) onDeleted(item) },
                 onDismiss = { deleteDialogIsVisible.value = false }
             )
         }

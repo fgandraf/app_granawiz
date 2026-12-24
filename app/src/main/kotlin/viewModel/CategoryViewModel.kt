@@ -75,12 +75,12 @@ class CategoryViewModel(private val categoryHandler: CategoryHandler = Applicati
         if (_selectedCategory.value.id == category.id) clearSelection()
     }
 
-    fun deleteSubcategory(subcategory: Subcategory) {
-        runCatching {
+    fun deleteSubcategory(subcategory: Subcategory): Boolean {
+        return runCatching {
             categoryHandler.deleteSubcategory(subcategory)
             getCategories(subcategory.category.type)
             getSubcategories(subcategory.category)
-        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }
+        }.onFailure { AppEvents.emit(UiEvent.Error(it.localizedMessage ?: "Erro desconhecido")) }.isSuccess
     }
 
     fun addCategory(category: Category) {

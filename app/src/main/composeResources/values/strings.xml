@@ -137,7 +137,7 @@
     <string name="delete_category_has_transactions">This category has linked transactions or schedules. Select another category to transfer them to before deleting:</string>
     <string name="delete_category_no_other_categories">This category has linked transactions or schedules but there is no other category of the same type to transfer them to.</string>
     <string name="delete_subcategory_title">Delete subcategory</string>
-    <string name="delete_subcategory_confirm">This will permanently delete the subcategory %1$s and remove all associations made to it.</string>
+    <string name="delete_subcategory_confirm">This will permanently delete the subcategory %1$s. Its transactions and schedules will be moved to the parent category.</string>
 
     <!-- ─── Tags ──────────────────────────────────────────────────────────── -->
     <string name="delete_tag_title">Delete tag</string>

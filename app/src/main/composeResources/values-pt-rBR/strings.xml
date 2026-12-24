@@ -137,7 +137,7 @@
     <string name="delete_category_has_transactions">Esta categoria possui transações ou agendamentos vinculados. Selecione outra categoria para transferi-los antes de excluir:</string>
     <string name="delete_category_no_other_categories">Esta categoria possui transações ou agendamentos vinculados, mas não há outra categoria do mesmo tipo para transferi-los.</string>
     <string name="delete_subcategory_title">Excluir subcategoria</string>
-    <string name="delete_subcategory_confirm">Isso irá excluir permanentemente a subcategoria %1$s e remover todas as associações feitas à ela.</string>
+    <string name="delete_subcategory_confirm">Isso irá excluir permanentemente a subcategoria %1$s. As transações e agendamentos associados serão movidos para a categoria dela.</string>
 
     <!-- ─── Tags ──────────────────────────────────────────────────────────── -->
     <string name="delete_tag_title">Excluir etiqueta</string>
