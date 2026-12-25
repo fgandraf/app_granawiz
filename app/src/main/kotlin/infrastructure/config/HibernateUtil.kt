@@ -1,5 +1,6 @@
 package infrastructure.config
 
+import domain.converters.LocalDateTimeConverter
 import domain.entity.*
 import domain.entity.UserPreference
 import domain.entity.account.BankAccount
@@ -29,6 +30,7 @@ object HibernateUtil {
         configuration.addAnnotatedClass(CreditCardAccount::class.java)
         configuration.addAnnotatedClass(SavingsAccount::class.java)
         configuration.addAnnotatedClass(UserPreference::class.java)
+        configuration.addAnnotatedClass(LocalDateTimeConverter::class.java)
 
         val settings = Properties()
         settings["hibernate.connection.driver_class"] = "org.sqlite.JDBC"
