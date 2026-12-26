@@ -24,7 +24,7 @@ fun Sidebar(
 
     Row {
 
-        Column(modifier = Modifier.width(229.5.dp).fillMaxHeight().background(MaterialTheme.colors.background)) {
+        Column(modifier = Modifier.width(250.dp).fillMaxHeight().background(MaterialTheme.colors.background)) {
             Header(viewModel, showSettings = showSettings, onSettingsChange = onSettingsChange, onExitRequest = onExitRequest)
             Main(Modifier.weight(1f), viewModel, currentScreen, onScreenSelected)
             Footer(viewModel)
