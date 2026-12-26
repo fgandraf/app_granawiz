@@ -34,6 +34,7 @@ import application.importStatement.usecases.ResolveOrCreateCategoryUseCase
 import application.importStatement.usecases.ResolveOrCreatePartyUseCase
 import application.importStatement.usecases.ResolveOrCreateTagsUseCase
 import application.importStatement.usecases.ResolvePartyByNameUseCase
+import application.importStatement.usecases.ScheduleRemainingInstallmentsUseCase
 import application.party.PartyHandler
 import application.party.usecases.AddNameUseCase
 import application.party.usecases.AddPartyUseCase
@@ -166,6 +167,7 @@ object ApplicationContainer {
             resolveOrCreateParty = ResolveOrCreatePartyUseCase(partyRepository, resolvePartyByName),
             resolveOrCreateCategory = ResolveOrCreateCategoryUseCase(categoryHandler),
             resolveOrCreateTags = ResolveOrCreateTagsUseCase(tagRepository),
+            scheduleRemainingInstallments = ScheduleRemainingInstallmentsUseCase(scheduleRepository),
         ),
     )
 

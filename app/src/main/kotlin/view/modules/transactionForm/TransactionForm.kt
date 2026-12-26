@@ -70,7 +70,7 @@ fun TransactionForm(
             schedule != null -> {
                 scheduleFormViewModel.loadFromSchedule(schedule)
                 if (occurrenceIndex != null && schedule.installments != null) {
-                    scheduleFormViewModel.installment = "${occurrenceIndex + 1}/${schedule.installments}"
+                    scheduleFormViewModel.installment = schedule.installmentLabel(occurrenceIndex)
                 }
             }
             transaction != null -> scheduleFormViewModel.loadFromTransaction(transaction)

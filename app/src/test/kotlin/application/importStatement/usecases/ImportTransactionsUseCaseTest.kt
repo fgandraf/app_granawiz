@@ -18,7 +18,9 @@ class ImportTransactionsUseCaseTest {
     private val resolveParty = mockk<ResolveOrCreatePartyUseCase>()
     private val resolveCategory = mockk<ResolveOrCreateCategoryUseCase>()
     private val resolveTags = mockk<ResolveOrCreateTagsUseCase>()
-    private val useCase = ImportTransactionsUseCase(handler, resolveParty, resolveCategory, resolveTags)
+    private val scheduleInstallments = mockk<ScheduleRemainingInstallmentsUseCase>(relaxed = true)
+    private val useCase =
+        ImportTransactionsUseCase(handler, resolveParty, resolveCategory, resolveTags, scheduleInstallments)
 
     private val date = LocalDateTime.of(2024, 3, 10, 10, 0)
     private val party = Party(id = 1L, name = "Shop", type = PartyType.RECEIVER)

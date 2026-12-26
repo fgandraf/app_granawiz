@@ -33,6 +33,7 @@ class DeleteScheduleUseCase(private val scheduleRepository: IScheduleRepository)
                 scheduleRepository.update(schedule.copy(
                     startDate = nextDate,
                     installments = schedule.installments?.let { it - 1 },
+                    firstInstallment = schedule.firstInstallment + 1,
                 ))
             }
         } else {
@@ -45,6 +46,7 @@ class DeleteScheduleUseCase(private val scheduleRepository: IScheduleRepository)
                         startDate = nextDate,
                         endDate = schedule.endDate,
                         installments = adjustedInstallments,
+                        firstInstallment = schedule.firstInstallment + index + 1,
                     ))
                 }
             }

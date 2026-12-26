@@ -194,7 +194,7 @@ fun ScheduleCard(
                         text = stringResource(
                             Res.string.schedule_installments_count,
                             occurrences.size,
-                            schedule.installments!!
+                            schedule.totalInstallments!!
                         )
                     )
                 } else {

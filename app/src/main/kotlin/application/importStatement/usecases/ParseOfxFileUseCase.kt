@@ -9,6 +9,8 @@ import com.webcohesion.ofx4j.domain.data.creditcard.CreditCardResponseMessageSet
 import com.webcohesion.ofx4j.io.AggregateUnmarshaller
 import domain.enums.TransactionType
 import domain.structs.ParsedEntry
+import utils.findInstallmentInText
+import utils.removeInstallmentMarker
 import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -49,16 +51,20 @@ class ParseOfxFileUseCase {
                 ?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDateTime()
                 ?: LocalDateTime.now()
 
+            val description = (ofx.memo?.takeIf { it.isNotBlank() } ?: rawName)
+            val installment = findInstallmentInText(description) ?: findInstallmentInText(rawName)
+
             ParsedEntry(
                 fitId = ofx.id,
                 date = date,
-                rawCounterpartyName = rawName,
-                description = (ofx.memo?.takeIf { it.isNotBlank() } ?: rawName),
+                rawCounterpartyName = removeInstallmentMarker(rawName).ifEmpty { rawName },
+                description = description,
                 balance = amount,
                 type = type,
                 party = null,
                 needsNewParty = true,
                 category = null,
+                installment = installment?.let { "${it.number}/${it.total}" } ?: "1/1",
             )
         }
     } catch (e: Exception) {

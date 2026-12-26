@@ -15,6 +15,7 @@ class ImportTransactionsUseCase(
     private val resolveOrCreateParty: ResolveOrCreatePartyUseCase,
     private val resolveOrCreateCategory: ResolveOrCreateCategoryUseCase,
     private val resolveOrCreateTags: ResolveOrCreateTagsUseCase,
+    private val scheduleRemainingInstallments: ScheduleRemainingInstallmentsUseCase,
 ) {
     data class Report(val imported: Int, val failed: Int)
 
@@ -27,6 +28,7 @@ class ImportTransactionsUseCase(
     ): Report {
         var imported = 0
         var failed = 0
+        val saved = mutableListOf<Transaction>()
         entries.forEachIndexed { idx, entry ->
             val label = "[${idx + 1}/${entries.size}]"
             try {
@@ -52,6 +54,7 @@ class ImportTransactionsUseCase(
                     billingYearMonth = billingYearMonth,
                 )
                 transactionHandler.saveTransaction(txn)
+                saved.add(txn)
                 imported++
                 onLog(
                     "$label ${entry.date.format(dateFormat)} · ${party.name} · ${toBrMoney.format(entry.balance)}",
@@ -63,6 +66,27 @@ class ImportTransactionsUseCase(
             }
         }
 
+        scheduleInstallments(saved, account, onLog)
+
         return Report(imported, failed)
+    }
+
+    // A failure here must not discard the report of transactions that are already saved.
+    private fun scheduleInstallments(
+        saved: List<Transaction>,
+        account: BankAccount,
+        onLog: (String, LogLevel) -> Unit,
+    ) {
+        try {
+            scheduleRemainingInstallments.execute(saved, account).forEach {
+                onLog(
+                    "Agendamento: ${it.party.name} · parcelas ${it.firstInstallment} a ${it.totalInstallments} " +
+                        "de ${toBrMoney.format(it.balance)} a partir de ${it.startDate.format(dateFormat)}",
+                    LogLevel.INFO,
+                )
+            }
+        } catch (e: Exception) {
+            onLog("Falha ao agendar as parcelas restantes (${e.message})", LogLevel.ERROR)
+        }
     }
 }

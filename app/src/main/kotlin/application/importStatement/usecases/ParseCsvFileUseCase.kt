@@ -3,6 +3,8 @@ package application.importStatement.usecases
 import application.importStatement.LogLevel
 import domain.enums.TransactionType
 import domain.structs.ParsedEntry
+import utils.findInstallmentInText
+import utils.removeInstallmentMarker
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -79,12 +81,13 @@ class ParseCsvFileUseCase {
                 val partyName = if (hasPartyCol)
                     cols.col("recebedorpagador", "recebedor", "pagador")
                 else null
-                val rawCounterparty = partyName ?: descricao
+                val rawCounterparty = (partyName ?: descricao).let { removeInstallmentMarker(it).ifEmpty { it } }
                 val description = descricao
 
                 val categoria = cols.col("categoria")
                 val etiquetas = cols.col("etiquetas", "etiqueta", "tags", "tag")
                 val parcela = cols.col("parcela")?.takeIf { it.matches(Regex("""\d+/\d+""")) }
+                    ?: findInstallmentInText(descricao)?.let { "${it.number}/${it.total}" }
                 val dataPagamentoStr = cols.col("datadopagamento", "datapagamento", "vencimento")
                 val originalDueDate = dataPagamentoStr?.let {
                     runCatching { LocalDate.parse(it, dateFormatter).atStartOfDay() }.getOrNull()

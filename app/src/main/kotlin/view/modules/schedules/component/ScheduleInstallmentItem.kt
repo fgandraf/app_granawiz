@@ -59,7 +59,7 @@ fun ScheduleInstallmentItem(
     ) {
         if (schedule.installments != null) {
             TextSmall(
-                text = "${occurrence.index + 1}/${schedule.installments}",
+                text = schedule.installmentLabel(occurrence.index),
                 modifier = Modifier.width(45.dp)
             )
         }

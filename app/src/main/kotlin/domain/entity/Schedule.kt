@@ -61,7 +61,14 @@ class Schedule(
 
     @Column(name = "installments") val installments: Int? = null,
 
+    // Number of the installment due on startDate; above 1 when earlier ones already happened outside the schedule.
+    @Column(name = "first_installment") val firstInstallment: Int = 1,
+
     ) : IFilterable {
+
+    val totalInstallments: Int? get() = installments?.let { firstInstallment - 1 + it }
+
+    fun installmentLabel(occurrenceIndex: Int) = "${firstInstallment + occurrenceIndex}/${totalInstallments ?: 1}"
 
     override fun toFilterEntry() = FilterEntry(
         partyName = party.name,
@@ -76,7 +83,7 @@ class Schedule(
     constructor() : this(
         0, Party(), BankAccount(), Category(), null, null,
         LocalDateTime.now(), "", 0.0, TransactionType.NEUTRAL,
-        ScheduleFrequency.ONCE, 1, null, null, null
+        ScheduleFrequency.ONCE, 1, null, null, null, 1
     )
 
     fun copy(
@@ -95,11 +102,12 @@ class Schedule(
         dayOfMonth: Int? = this.dayOfMonth,
         endDate: LocalDateTime? = this.endDate,
         installments: Int? = this.installments,
+        firstInstallment: Int = this.firstInstallment,
     ): Schedule {
         return Schedule(
             id, party, account, category, subcategory, tags,
             startDate, description, balance, type,
-            frequency, interval, dayOfMonth, endDate, installments
+            frequency, interval, dayOfMonth, endDate, installments, firstInstallment
         )
     }
 

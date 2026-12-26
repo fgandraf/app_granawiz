@@ -58,6 +58,7 @@ class TransactionFormViewModel(
     // `isTransfer` is a different thing: it puts the form in "new transfer" mode.
     private var editedIsTransfer = false
     private var editedIsFlagged = false
+    private var editedFirstInstallment = 1
 
     var frequency by mutableStateOf(ScheduleFrequency.ONCE)
     var interval by mutableStateOf(1)
@@ -82,6 +83,7 @@ class TransactionFormViewModel(
         dayOfMonth = schedule.dayOfMonth
         endDate = schedule.endDate
         installments = schedule.installments
+        editedFirstInstallment = schedule.firstInstallment
         scheduleId = null
         originalDueDate = null
     }
@@ -132,6 +134,7 @@ class TransactionFormViewModel(
         dayOfMonth = null
         endDate = null
         installments = null
+        editedFirstInstallment = 1
     }
 
     fun updateBalance(value: String = "") {
@@ -194,6 +197,7 @@ class TransactionFormViewModel(
                     dayOfMonth = dayOfMonth,
                     endDate = endDate,
                     installments = installments,
+                    firstInstallment = editedFirstInstallment,
                 )
             )
         }

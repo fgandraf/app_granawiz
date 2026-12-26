@@ -10,14 +10,9 @@ import java.time.LocalDateTime
 class MarkAsPaidUseCase(private val transactionRepository: ITransactionRepository) {
 
     fun execute(schedule: Schedule, dueDate: LocalDateTime, occurrenceIndex: Int? = null) {
-        val totalInstallments = schedule.installments ?: 1
-        val installment = if (occurrenceIndex != null) {
-            "${occurrenceIndex + 1}/$totalInstallments"
-        } else {
-            val existingTransactions = transactionRepository.findByScheduleId(schedule.id)
-            val currentInstallment = existingTransactions.size + 1
-            "$currentInstallment/$totalInstallments"
-        }
+        val installment = schedule.installmentLabel(
+            occurrenceIndex ?: transactionRepository.findByScheduleId(schedule.id).size
+        )
 
         val creditCard = schedule.account as? CreditCardAccount
         val billingYearMonth = creditCard?.let {
