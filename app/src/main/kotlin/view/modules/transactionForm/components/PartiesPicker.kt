@@ -11,10 +11,7 @@ import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Divider
 import androidx.compose.material.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -58,23 +55,12 @@ fun PartiesPicker(
         Row(modifier = Modifier.padding(vertical = 30.dp, horizontal = 10.dp)) {
 
             // PARTIES
-            Box(modifier = Modifier.weight(1f)) {
-                val listState = rememberLazyListState()
-                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                    items(parties, key = { it.id }) { item ->
-                        PartyListItem(
-                            viewModel,
-                            viewModel.selectedParty.value,
-                            item
-                        ) { onPartyClick(it) }
-                    }
-                    item { AddParty(viewModel) }
-                }
-                VerticalScrollbar(
-                    adapter = rememberScrollbarAdapter(listState),
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
-            }
+            SearchablePartyList(
+                modifier = Modifier.weight(1f),
+                viewModel = viewModel,
+                parties = parties,
+                onPartyClick = onPartyClick
+            )
 
             // DIVIDER
             Divider(modifier = Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colors.onSurface))
@@ -105,8 +91,44 @@ fun PartiesPicker(
 
 }
 
+// Keeps the search state in its own scope, so typing doesn't recompose PartiesPicker (which reloads from the database)
+@Composable
+private fun SearchablePartyList(
+    modifier: Modifier,
+    viewModel: PartyViewModel,
+    parties: List<Party>,
+    onPartyClick: (Party) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filteredParties = remember(parties, query) {
+        if (query.isBlank()) parties
+        else parties.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(query) { listState.scrollToItem(0) }
 
-
-
-
-
+    Column(modifier = modifier) {
+        SearchField(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+            value = query,
+            onValueChange = { query = it }
+        )
+        Spacer(Modifier.height(10.dp))
+        Box(modifier = Modifier.weight(1f)) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                items(filteredParties, key = { it.id }) { item ->
+                    PartyListItem(
+                        viewModel,
+                        viewModel.selectedParty.value,
+                        item
+                    ) { onPartyClick(it) }
+                }
+                item { AddParty(viewModel) }
+            }
+            VerticalScrollbar(
+                adapter = rememberScrollbarAdapter(listState),
+                modifier = Modifier.align(Alignment.CenterEnd)
+            )
+        }
+    }
+}
